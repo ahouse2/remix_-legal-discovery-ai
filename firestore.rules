@@ -1,0 +1,142 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && (resource == null || resource.data.ownerId == request.auth.uid);
+    }
+
+    function uidUnchanged() {
+      return !('ownerId' in request.resource.data) || request.resource.data.ownerId == request.auth.uid;
+    }
+    
+    function uidNotModified() {
+      return !('ownerId' in request.resource.data) || request.resource.data.ownerId == resource.data.ownerId;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+    
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidString(text, min, max) {
+      return text is string && text.size() >= min && text.size() <= max;
+    }
+    
+    function isValidOptionalString(field, min, max) {
+      return !(field in request.resource.data) || (request.resource.data[field] is string && request.resource.data[field].size() >= min && request.resource.data[field].size() <= max);
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp; // or string if storing as ISO string, but timestamp preferred
+    }
+    
+    function isValidDateString(dateStr) {
+      return dateStr is string && dateStr.matches("^\\d{4}-\\d{2}-\\d{2}$");
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidCase(data) {
+      return hasRequiredFields(['name', 'status', 'ownerId', 'createdAt', 'updatedAt']) &&
+             // Allow description as optional
+             (data.keys().hasAll(['description']) || true) &&
+             isValidString(data.name, 1, 100) &&
+             (data.status in ['active', 'archived']) &&
+             data.ownerId == request.auth.uid &&
+             (data.createdAt is string || data.createdAt is timestamp) &&
+             (data.updatedAt is string || data.updatedAt is timestamp) &&
+             (!('description' in data) || isValidString(data.description, 0, 1000));
+    }
+
+    function isValidFile(data) {
+      return hasRequiredFields(['name', 'mimeType', 'ownerId', 'createdAt']) &&
+             // Allow optional fields
+             isValidString(data.name, 1, 255) &&
+             isValidString(data.mimeType, 1, 100) &&
+             (!('webViewLink' in data) || isValidString(data.webViewLink, 0, 2048)) &&
+             (!('thumbnailLink' in data) || isValidString(data.thumbnailLink, 0, 2048)) &&
+             (!('driveId' in data) || isValidString(data.driveId, 0, 255)) &&
+             (!('size' in data) || isValidString(data.size, 0, 50)) &&
+             (!('processed' in data) || data.processed is bool) &&
+             (!('summary' in data) || isValidString(data.summary, 0, 10000)) &&
+             (!('topics' in data) || data.topics is list) &&
+             (!('embedding' in data) || data.embedding is list) &&
+             (!('caseId' in data) || isValidString(data.caseId, 1, 100)) &&
+             data.ownerId == request.auth.uid &&
+             (data.createdAt is string || data.createdAt is timestamp);
+    }
+
+    function isValidEntity(data) {
+      return hasRequiredFields(['name', 'type', 'fileId', 'ownerId']) &&
+             isValidString(data.name, 1, 255) &&
+             (data.type in ['PERSON', 'ORGANIZATION', 'LOCATION']) &&
+             isValidString(data.fileId, 1, 100) &&
+             (!('caseId' in data) || isValidString(data.caseId, 1, 100)) &&
+             data.ownerId == request.auth.uid;
+    }
+
+    function isValidEvent(data) {
+      return hasRequiredFields(['date', 'description', 'fileId', 'ownerId']) &&
+             isValidDateString(data.date) &&
+             isValidString(data.description, 1, 1000) &&
+             isValidString(data.fileId, 1, 100) &&
+             (!('caseId' in data) || isValidString(data.caseId, 1, 100)) &&
+             data.ownerId == request.auth.uid;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /cases/{caseId} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidCase(request.resource.data) && uidUnchanged();
+      allow update: if isDocOwner() && isValidCase(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner();
+    }
+
+    match /files/{fileId} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidFile(request.resource.data) && uidUnchanged();
+      allow update: if isDocOwner() && isValidFile(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner();
+    }
+
+    match /entities/{entityId} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidEntity(request.resource.data) && uidUnchanged();
+      allow update: if isDocOwner() && isValidEntity(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner();
+    }
+
+    match /events/{eventId} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidEvent(request.resource.data) && uidUnchanged();
+      allow update: if isDocOwner() && isValidEvent(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner();
+    }
+
+    match /users/{userId}/tokens/{tokenId} {
+      allow read, write: if isOwner(userId);
+    }
+  }
+}
