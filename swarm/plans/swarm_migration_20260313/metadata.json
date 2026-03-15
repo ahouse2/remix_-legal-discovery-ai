@@ -1,0 +1,7 @@
+{
+  "id": "swarm_migration_20260313",
+  "description": "Migrate Firebase to SQLite and implement an orchestrated multi-agent swarm for parallel processing and graph refinement.",
+  "status": "pending",
+  "currentPhase": 0,
+  "createdAt": "2026-03-13T12:00:00Z"
+}

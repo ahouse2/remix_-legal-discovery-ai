@@ -1,0 +1,11 @@
+# macOS
+.DS_Store
+.AppleDouble
+._*
+.Spotlight-V100
+.Trashes
+.env
+node_modules/
+.venv/
+*.pyc
+__pycache__/
