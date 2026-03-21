@@ -178,9 +178,24 @@ If any critical check fails, the app will exit with an error message.
 
 After successful startup, these services start automatically:
 
-- **Swarm Coordinator** - Manages parallel document processing workers
+- **Swarm Coordinator** - Manages parallel document processing workers (classifier, extractor, vision, embedding, synthesizer)
 - **Convergence Engine** - Runs entity resolution and relationship inference every 5 minutes
+- **Autonomy Engine** - Continuous autonomous case building, auto-scraping, timeline generation, and event processing
+- **Auto-Refresh System** - Broadcasts updates to connected clients every 30 seconds
 - **Health Monitor** - Available at `/api/health` endpoint
+
+### Autonomy Engine Features
+
+The autonomy engine enables fully autonomous operation:
+
+✅ **Automatic Timeline Generation** - Creates intelligent timelines when documents are uploaded
+✅ **Citation Auto-Scraping** - Detects missing citations and searches CourtListener, PACER, Judy Records
+✅ **Legal Theory Research** - Automatically finds relevant case law and statutes
+✅ **Entity Resolution** - Continuously refines knowledge graph, merges duplicates
+✅ **Event-Driven Processing** - Responds to document uploads, event extraction, citation detection
+✅ **Auto-Refresh UI** - Real-time updates without manual refresh
+
+Configure autonomy settings via `/api/autonomy/config` or check status at `/api/autonomy/status`.
 
 ## Stopping the Server
 

@@ -1,0 +1,102 @@
+API key should be set when using the Gemini API.
+API key should be set when using the Gemini API.
+[dotenv@17.3.1] injecting env (14) from .env -- tip: ⚙️  load multiple .env files with { path: ['.env.local', '.env'] }
+
+🚀 Legal Discovery AI - Starting...
+
+Running system bootstrap...
+[Neo4j] Connecting with config: {
+  uri: 'neo4j+s://9615399a.databases.neo4j.io',
+  isSecure: true,
+  config: 'using URL defaults'
+}
+✅ Bootstrap completed successfully
+
+Server running on http://localhost:3000
+Starting background services...
+[Convergence] Starting convergence engine...
+[Convergence] Convergence engine started
+Swarm Coordinator started.
+Coordinator: Found 10 pending tasks.
+Coordinator: Dispatching task 9e23de9e-b656-4985-a1b4-5e8be3795612 (extraction) for file 1oIFs8ps4MXXXXvKzk0E-0dC61ccpHzHl
+🚀 Starting PARALLEL worker pool...
+🔧 Initializing multi-agent swarm with 5 workers...
+🚀 Starting multi-agent swarm loops...
+
+[ClassifierAgent] Registered worker classifier-worker-1
+[ChunkingAgent] Registered worker chunker-worker-1
+[EmbeddingAgent] Registered worker embedder-worker-1
+[EntityExtractionAgent] Registered worker entity-extractor-worker-1
+[Autonomy] Starting Autonomy Engine...
+[Board] Initializing Board of Directors...
+[Board] Board members already initialized.
+[Refinement Agent] Waking up...
+[Refinement Agent] Observing system state and planning next actions...
+All background services started
+
+🔥 PARALLEL PROCESSING ENABLED
+   Workers: 5 concurrent agents
+   Tip: Set MAX_CONCURRENT_WORKERS in .env to adjust (1-20)
+
+🤖 MULTI-AGENT SYSTEM ENABLED
+   Agents: Legal Research Agent with Memory System
+   Scrapers: CourtListener, JudyRecords, LegInfo, PACER
+   Endpoint: POST /api/research-agent/query
+
+🔄 ITERATIVE REFINEMENT ENABLED
+   Continuous graph quality improvement
+   Auto-refines every 5 minutes when quality < 80%
+   Manual trigger: POST /api/graph/refine
+
+[extractor-worker-1] ⚠️ File content not found for 1oZOaLUPv_YzmZxwt26ZE9CQBicyOAwDE. Marking task as failed.
+[extractor-worker-2] ⚠️ File content not found for 12gYeai0jF93-R0XUcI45QSdVUBfqMzOA. Marking task as failed.
+[extractor-worker-3] ⚠️ File content not found for 16hUrJ_R4-PwxhknBqciXjIUhrDT0EhYE. Marking task as failed.
+[Autonomy] Board initialized.
+Coordinator: Task 9e23de9e-b656-4985-a1b4-5e8be3795612 failed: File 1oIFs8ps4MXXXXvKzk0E-0dC61ccpHzHl not found or not processed yet
+Coordinator: Dispatching task 3d967675-e6c9-4005-85e0-0571fde6a05f (extraction) for file 1oZOaLUPv_YzmZxwt26ZE9CQBicyOAwDE
+Coordinator: Task 3d967675-e6c9-4005-85e0-0571fde6a05f failed: File 1oZOaLUPv_YzmZxwt26ZE9CQBicyOAwDE not found or not processed yet
+Coordinator: Dispatching task dee27a10-252a-463c-9a35-ef048e91a966 (extraction) for file 12gYeai0jF93-R0XUcI45QSdVUBfqMzOA
+Coordinator: Task dee27a10-252a-463c-9a35-ef048e91a966 failed: File 12gYeai0jF93-R0XUcI45QSdVUBfqMzOA not found or not processed yet
+Coordinator: Dispatching task b4b48a63-2f47-4550-bb33-35ae68aea4e5 (extraction) for file 16hUrJ_R4-PwxhknBqciXjIUhrDT0EhYE
+Coordinator: Task b4b48a63-2f47-4550-bb33-35ae68aea4e5 failed: File 16hUrJ_R4-PwxhknBqciXjIUhrDT0EhYE not found or not processed yet
+Coordinator: Dispatching task f273b427-aa45-4c5a-8f2b-62b546c89450 (extraction) for file 1Wi5R7wvM-eG3D-RH1bd-rzUCfts_556M
+Coordinator: Task f273b427-aa45-4c5a-8f2b-62b546c89450 failed: File 1Wi5R7wvM-eG3D-RH1bd-rzUCfts_556M not found or not processed yet
+Coordinator: Dispatching task 4acad411-77ab-4233-8ab2-a9acf18b2775 (extraction) for file 1NlVI6p24wiOUnte20faaas2FsQ-jtmGm
+Coordinator: Task 4acad411-77ab-4233-8ab2-a9acf18b2775 failed: File 1NlVI6p24wiOUnte20faaas2FsQ-jtmGm not found or not processed yet
+Coordinator: Dispatching task 4a295cb8-965c-462a-b975-70b1f1606a13 (extraction) for file 13K2aZwUcSZeuRTFtC-dqFqTrvUSasVoa
+Coordinator: Task 4a295cb8-965c-462a-b975-70b1f1606a13 failed: File 13K2aZwUcSZeuRTFtC-dqFqTrvUSasVoa not found or not processed yet
+Coordinator: Dispatching task 2cfc437d-58d8-4973-9b39-a080afaf7f76 (extraction) for file 1UL5g-5Ui1R-pkt7d5M5VK-LIF1VZPcII
+Coordinator: Task 2cfc437d-58d8-4973-9b39-a080afaf7f76 failed: File 1UL5g-5Ui1R-pkt7d5M5VK-LIF1VZPcII not found or not processed yet
+Coordinator: Dispatching task dcc32eb6-e3b0-40d3-b4a9-faa7423e36f7 (extraction) for file 1wlQ34JsAAi9ApwtTutLjzB-1sk9rdqGK
+Coordinator: Task dcc32eb6-e3b0-40d3-b4a9-faa7423e36f7 failed: File 1wlQ34JsAAi9ApwtTutLjzB-1sk9rdqGK not found or not processed yet
+Coordinator: Dispatching task 22aad029-786d-4f9e-8bde-3fc1e84c881c (extraction) for file 19hjIUqIKjRE8uUB2fB9aXyIgscdyl-zn
+Coordinator: Task 22aad029-786d-4f9e-8bde-3fc1e84c881c failed: File 19hjIUqIKjRE8uUB2fB9aXyIgscdyl-zn not found or not processed yet
+[Refinement Agent] Analyzing 10 potential refinement targets...
+[Refinement Agent] Executing sweep on 1 targets...
+Refining graph with ollama...
+[extractor-worker-1] ⚠️ File content not found for 1B_GnPgSUf3TqxHmjcnOoHV--W16tcF7a. Marking task as failed.
+[extractor-worker-2] ⚠️ File content not found for 1SNq2GeoLVe6VWftBBdQcAg6tUm9m5Zg8. Marking task as failed.
+[extractor-worker-3] ⚠️ File content not found for 1haTt6YI5oCfQIsjNT3XifkWGvbVVzwi2. Marking task as failed.
+Coordinator: Found 10 pending tasks.
+Coordinator: Dispatching task c00bec28-d2fe-459b-babc-9b9a253e4b3a (extraction) for file 1pmbSmAqJOMbtpIqN_gjkscZ9VVrokZKQ
+Coordinator: Task c00bec28-d2fe-459b-babc-9b9a253e4b3a failed: File 1pmbSmAqJOMbtpIqN_gjkscZ9VVrokZKQ not found or not processed yet
+Coordinator: Dispatching task 07a6f550-820d-4d4e-b451-faf4e2b6bd56 (extraction) for file 1Dhl11LAFXnYQ0fMgYcLGBjuohN3lGTJg
+Coordinator: Task 07a6f550-820d-4d4e-b451-faf4e2b6bd56 failed: File 1Dhl11LAFXnYQ0fMgYcLGBjuohN3lGTJg not found or not processed yet
+Coordinator: Dispatching task fcd8e251-a8d1-4fe9-934d-d3fe9ec3ae61 (extraction) for file 19X8hCXPAd3Pr6QKadXHql-GOrkqKVcMK
+Coordinator: Task fcd8e251-a8d1-4fe9-934d-d3fe9ec3ae61 failed: File 19X8hCXPAd3Pr6QKadXHql-GOrkqKVcMK not found or not processed yet
+Coordinator: Dispatching task a42a656e-db3b-4162-b79c-f8ba3d93e3b3 (extraction) for file 1SjBsztGOycLa40jEEWvfhWrjuLdVKr7g
+Coordinator: Task a42a656e-db3b-4162-b79c-f8ba3d93e3b3 failed: File 1SjBsztGOycLa40jEEWvfhWrjuLdVKr7g not found or not processed yet
+Coordinator: Dispatching task be87c31b-99da-4c0e-aab5-62332900bcda (extraction) for file 1_4O9LDv_ebT724NdaQtYbSKNQ9ui9ue-
+Coordinator: Task be87c31b-99da-4c0e-aab5-62332900bcda failed: File 1_4O9LDv_ebT724NdaQtYbSKNQ9ui9ue- not found or not processed yet
+Coordinator: Dispatching task a48ffa7a-9893-4752-92b4-b7f81760f686 (extraction) for file 1HeyWvWOGg4sR97luVolGDumFFXOVpvp3
+Coordinator: Task a48ffa7a-9893-4752-92b4-b7f81760f686 failed: File 1HeyWvWOGg4sR97luVolGDumFFXOVpvp3 not found or not processed yet
+Coordinator: Dispatching task 0c47d0ef-eb4f-400e-90af-8bd7740fa349 (extraction) for file 1WTwBEZ88DVxUOqOm6Q27dgjFEZBLDISS
+Coordinator: Task 0c47d0ef-eb4f-400e-90af-8bd7740fa349 failed: File 1WTwBEZ88DVxUOqOm6Q27dgjFEZBLDISS not found or not processed yet
+Coordinator: Dispatching task 6bae84e5-e970-4ddf-833d-6710dd5e3e73 (extraction) for file 1c4IU30JxuXInHTfVhC9huekCyLkVMeaH
+Coordinator: Task 6bae84e5-e970-4ddf-833d-6710dd5e3e73 failed: File 1c4IU30JxuXInHTfVhC9huekCyLkVMeaH not found or not processed yet
+Coordinator: Dispatching task a321be9f-3228-44f8-9a87-08332fc0d84b (extraction) for file 1fEr3dBe0JqoOA56ERRi8mFXcYxN2nRDA
+Coordinator: Task a321be9f-3228-44f8-9a87-08332fc0d84b failed: File 1fEr3dBe0JqoOA56ERRi8mFXcYxN2nRDA not found or not processed yet
+Coordinator: Dispatching task 719f51fc-c048-40e7-ba3a-2f083b019a4e (extraction) for file 1w1hXhFmte9BtI8heuVQE-VfE4BQbP7Pm
+Coordinator: Task 719f51fc-c048-40e7-ba3a-2f083b019a4e failed: File 1w1hXhFmte9BtI8heuVQE-VfE4BQbP7Pm not found or not processed yet
+[extractor-worker-1] ⚠️ File content not found for 16rAjTQ1LRSpVYTmuSNYxiOUEFSyeU44T. Marking task as failed.
+[extractor-worker-2] ⚠️ File content not found for 168lC32_5PeGvtx-sEEAr_djwX1cENk85. Marking task as failed.

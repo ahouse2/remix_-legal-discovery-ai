@@ -5,13 +5,30 @@ import db from '../services/db.js';
 
 const router = express.Router();
 
+// GET / - Return agent configuration
+router.get('/', async (req, res) => {
+  try {
+    res.json({
+      agents: [
+        { name: 'Discovery Agent', description: 'Queries knowledge graph for entity extraction', status: 'available' },
+        { name: 'Legal Research Agent', description: 'Searches statutes, regulations, and case law', status: 'available' },
+        { name: 'Jurisdiction Specialist', description: 'Identifies jurisdiction and local rules', status: 'available' },
+        { name: 'Case Strategist', description: 'Synthesizes multi-agent insights into strategy', status: 'available' }
+      ],
+      capabilities: ['chat', 'streaming', 'multi-agent orchestration']
+    });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // Helper to get discovery context from Neo4j
 const getDiscoveryContext = async (query: string, uid: string) => {
   const session = getSession();
   try {
     const keywordPrompt = `Extract 1-3 key entities (people, organizations, locations) or concepts from this query: "${query}". Return ONLY a comma-separated list of names or terms.`;
     const keywordResult = await geminiModel.generateContent({
-      model: 'gemini-3.1-flash-lite-preview',
+      model: 'gemini-2.0-flash-exp',
       contents: keywordPrompt
     });
     
@@ -78,7 +95,7 @@ const getLegalContext = async (query: string) => {
       Identify the relevant jurisdiction (State/Federal) and provide a brief summary of the law with citations.
     `;
     const result = await geminiModel.generateContent({
-      model: 'gemini-3.1-flash-lite-preview',
+      model: 'gemini-2.0-flash-exp',
       contents: prompt,
       config: { tools: [{ googleSearch: {} }] }
     });
@@ -125,7 +142,7 @@ router.post('/chat', async (req: any, res) => {
     `;
     
     const jurisdictionResult = await geminiModel.generateContent({
-      model: 'gemini-3.1-flash-lite-preview',
+      model: 'gemini-2.0-flash-exp',
       contents: jurisdictionPrompt,
       config: { tools: [{ googleSearch: {} }] }
     });
@@ -156,7 +173,7 @@ router.post('/chat', async (req: any, res) => {
           }
         `;
         const extractionResult = await geminiModel.generateContent({
-          model: 'gemini-3.1-flash-lite-preview',
+          model: 'gemini-2.0-flash-exp',
           contents: extractionPrompt,
           config: { responseMimeType: 'application/json' }
         });
@@ -238,7 +255,7 @@ router.post('/chat', async (req: any, res) => {
     `;
 
     const stream = await geminiModel.generateContentStream({
-      model: 'gemini-3.1-flash-lite-preview',
+      model: 'gemini-2.0-flash-exp',
       contents: strategistPrompt
     });
 

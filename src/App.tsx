@@ -1,36 +1,22 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
 import ConnectDrive from './pages/ConnectDrive';
 import Timeline from './pages/Timeline';
 import Graph from './pages/Graph';
+import GraphQuality from './pages/GraphQuality';
 import Files from './pages/Files';
 import LegalResearch from './pages/LegalResearch';
 import Agents from './pages/Agents';
+import BoardRoom from './pages/BoardRoom';
 import Settings from './pages/Settings';
-import Auth from './pages/Auth';
 import { CasesProvider } from './context/CasesContext';
-import { AuthProvider, useAuth } from './context/AuthContext';
-
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
-  
-  if (loading) {
-    return <div className="min-h-screen bg-black flex items-center justify-center text-white">Loading...</div>;
-  }
-  
-  if (!user) {
-    return <Navigate to="/auth" replace />;
-  }
-  
-  return <>{children}</>;
-}
+import { AuthProvider } from './context/AuthContext';
 
 function AppRoutes() {
   return (
     <Routes>
-      <Route path="/auth" element={<Auth />} />
-      <Route path="/" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
+      <Route path="/" element={<Layout />}>
         <Route index element={<Dashboard />} />
         <Route path="connect" element={<ConnectDrive />} />
         <Route path="timeline" element={<Timeline />} />
@@ -38,6 +24,7 @@ function AppRoutes() {
         <Route path="files" element={<Files />} />
         <Route path="research" element={<LegalResearch />} />
         <Route path="agents" element={<Agents />} />
+        <Route path="board" element={<BoardRoom />} />
         <Route path="settings" element={<Settings />} />
       </Route>
     </Routes>

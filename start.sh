@@ -105,51 +105,15 @@ fi
 echo -e "${BLUE}[4/6] Checking environment configuration...${NC}"
 if [ ! -f ".env" ]; then
     echo -e "${YELLOW}   ⚠ No .env file found. Creating from template...${NC}"
-    cat > .env << 'EOF'
-# =============================================================================
-# Legal Discovery AI - Environment Configuration
-# =============================================================================
-# Copy this file to .env and fill in your actual values
-# =============================================================================
-
-# Google OAuth (REQUIRED for authentication)
-# Get credentials from: https://console.cloud.google.com/apis/credentials
-GOOGLE_CLIENT_ID=your-google-client-id
-GOOGLE_CLIENT_SECRET=your-google-client-secret
-
-# LLM Providers (configure at least ONE for document analysis)
-# -----------------------------------------------------------------------------
-# Option 1: Google Gemini (Recommended for accuracy)
-# Get API key from: https://makersuite.google.com/app/apikey
-GEMINI_API_KEY=your-gemini-api-key
-
-# Option 2: OpenRouter (Access to multiple models)
-# Get API key from: https://openrouter.ai/keys
-OPENROUTER_API_KEY=your-openrouter-api-key
-
-# Option 3: Ollama (Local, free, no API key needed)
-OLLAMA_BASE_URL=http://localhost:11434
-
-# Neo4j (OPTIONAL - for advanced knowledge graph features)
-# App works in SQLite-only mode if Neo4j is not configured
-# -----------------------------------------------------------------------------
-NEO4J_URI=bolt://localhost:7687
-NEO4J_USER=neo4j
-NEO4J_PASSWORD=your-neo4j-password
-
-# Application Settings
-# -----------------------------------------------------------------------------
-PORT=3000
-NODE_ENV=development
-EOF
-    echo -e "${GREEN}   ✓ Created .env template${NC}"
+    cp .env.example .env
+    echo -e "${GREEN}   ✓ Created .env from .env.example${NC}"
     echo -e "${YELLOW}   ⚠ Edit .env with your credentials before using${NC}"
 else
     echo -e "${GREEN}   ✓ Environment file exists${NC}"
     
     # Check which providers are configured
-    if grep -q "GEMINI_API_KEY=" .env && ! grep -q "GEMINI_API_KEY=your-" .env; then
-        echo -e "${GREEN}   ✓ Gemini API key configured${NC}"
+    if grep -q "GOOGLE_API_KEY=" .env && ! grep -q "GOOGLE_API_KEY=your-" .env; then
+        echo -e "${GREEN}   ✓ Google Gemini API key configured${NC}"
     fi
     if grep -q "OPENROUTER_API_KEY=" .env && ! grep -q "OPENROUTER_API_KEY=your-" .env; then
         echo -e "${GREEN}   ✓ OpenRouter API key configured${NC}"
@@ -189,8 +153,7 @@ echo -e "${MAGENTA}╠═══════════════════�
 echo -e "${MAGENTA}║${NC}                                                      ${MAGENTA}║${NC}"
 echo -e "${MAGENTA}║${NC}  Mode:            ${WHITE}$([ "$PROD_MODE" = true ] && echo "Production (Optimized)" || echo "Development (HMR)")${NC}          ${MAGENTA}║${NC}"
 echo -e "${MAGENTA}║${NC}  Database:        ${GREEN}SQLite (better-sqlite3)${NC}                ${MAGENTA}║${NC}"
-echo -e "${MAGENTA}║${NC}  Auth:            ${WHITE}Google OAuth${NC}                          ${MAGENTA}║${NC}"
-echo -e "${MAGENTA}║${NC}  Knowledge Graph: ${WHITE}Neo4j (optional)${NC}                    ${MAGENTA}║${NC}"
+echo -e "${MAGENTA}║${NC}  Knowledge Graph: ${WHITE}Neo4j (optional)${NC}                     ${MAGENTA}║${NC}"
 echo -e "${MAGENTA}║${NC}  Processing:      ${WHITE}Multi-Agent Swarm${NC}                     ${MAGENTA}║${NC}"
 echo -e "${MAGENTA}║${NC}  Convergence:     ${WHITE}Entity Resolution + Inference${NC}          ${MAGENTA}║${NC}"
 echo -e "${MAGENTA}║${NC}                                                      ${MAGENTA}║${NC}"

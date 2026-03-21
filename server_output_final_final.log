@@ -1,0 +1,161 @@
+[H[2J[3J
+[0;36m╔══════════════════════════════════════════════════════════╗[0m
+[0;36m║                                                          ║[0m
+[0;36m║     ⚖️  Legal Discovery AI - One-Click Launch  ⚖️        ║[0m
+[0;36m║                                                          ║[0m
+[0;36m║   Local-First Swarm-Powered Knowledge Graph System      ║[0m
+[0;36m║                                                          ║[0m
+[0;36m║   Mode: [1;33mDEVELOPMENT (HMR enabled)[0m                          [0;36m║[0m
+[0;36m╚══════════════════════════════════════════════════════════╝[0m
+
+[0;34m[1/6] Checking Node.js installation...[0m
+[0;32m   ✓ Node.js v24.13.0[0m
+[0;32m   ✓ npm 11.6.2[0m
+[0;34m[2/6] Checking dependencies...[0m
+[0;32m   ✓ Dependencies verified[0m
+[0;34m[3/6] Setting up data directory...[0m
+[0;32m   ✓ Data directory exists[0m [1;37m(Database: 144M)[0m
+[0;34m[4/6] Checking environment configuration...[0m
+[0;32m   ✓ Environment file exists[0m
+[0;32m   ✓ OpenRouter API key configured[0m
+[0;32m   ✓ Ollama base URL configured[0m
+[0;32m   ✓ Neo4j configured[0m
+[0;34m[5/6] Preparing development environment...[0m
+[0;32m   ✓ Ready for development[0m
+
+[0;35m╔══════════════════════════════════════════════════════════╗[0m
+[0;35m║                  Configuration Summary                   ║[0m
+[0;35m╠══════════════════════════════════════════════════════════╣[0m
+[0;35m║[0m                                                      [0;35m║[0m
+[0;35m║[0m  Mode:            [1;37mDevelopment (HMR)[0m          [0;35m║[0m
+[0;35m║[0m  Database:        [0;32mSQLite (better-sqlite3)[0m                [0;35m║[0m
+[0;35m║[0m  Knowledge Graph: [1;37mNeo4j (optional)[0m                     [0;35m║[0m
+[0;35m║[0m  Processing:      [1;37mMulti-Agent Swarm[0m                     [0;35m║[0m
+[0;35m║[0m  Convergence:     [1;37mEntity Resolution + Inference[0m          [0;35m║[0m
+[0;35m║[0m                                                      [0;35m║[0m
+[0;35m╚══════════════════════════════════════════════════════════╝[0m
+
+[0;34m[6/6] Starting server...[0m
+
+[0;32m╔══════════════════════════════════════════════════════════╗[0m
+[0;32m║                                                          ║[0m
+[0;32m║              🚀 Launching Application...                 ║[0m
+[0;32m║                                                          ║[0m
+[0;32m║   Development mode with Hot Module Replacement           ║[0m
+[0;32m║                                                          ║[0m
+[0;32m║   Access at: http://localhost:3000                       ║[0m
+[0;32m║   Press Ctrl+C to stop                                   ║[0m
+[0;32m║                                                          ║[0m
+[0;32m╚══════════════════════════════════════════════════════════╝[0m
+
+
+> react-example@0.0.0 dev
+> tsx server.ts
+
+API key should be set when using the Gemini API.
+API key should be set when using the Gemini API.
+[dotenv@17.3.1] injecting env (14) from .env -- tip: ⚙️  override existing env vars with { override: true }
+
+🚀 Legal Discovery AI - Starting...
+
+Running system bootstrap...
+[Neo4j] Connecting with config: {
+  uri: 'neo4j+s://9615399a.databases.neo4j.io',
+  isSecure: true,
+  config: 'using URL defaults'
+}
+✅ Bootstrap completed successfully
+
+Server running on http://localhost:3000
+Starting background services...
+[Convergence] Starting convergence engine...
+[Convergence] Convergence engine started
+Swarm Coordinator started.
+Coordinator: Found 10 pending tasks.
+Coordinator: Dispatching task 4f365574-37fc-4632-a3f0-52e2e32d9ac9 (extraction) for file 1KZ_06d_rTzzQkX4rJWIhUClpaK0dN0tb
+🚀 Starting PARALLEL worker pool...
+🔧 Initializing multi-agent swarm with 5 workers...
+🚀 Starting multi-agent swarm loops...
+
+[ClassifierAgent] Registered worker classifier-worker-1
+[ChunkingAgent] Registered worker chunker-worker-1
+[EmbeddingAgent] Registered worker embedder-worker-1
+[EntityExtractionAgent] Registered worker entity-extractor-worker-1
+[Autonomy] Starting Autonomy Engine...
+[Board] Initializing Board of Directors...
+[Board] Board members already initialized.
+[Refinement Agent] Waking up...
+[Refinement Agent] Observing system state and planning next actions...
+All background services started
+
+🔥 PARALLEL PROCESSING ENABLED
+   Workers: 5 concurrent agents
+   Tip: Set MAX_CONCURRENT_WORKERS in .env to adjust (1-20)
+
+🤖 MULTI-AGENT SYSTEM ENABLED
+   Agents: Legal Research Agent with Memory System
+   Scrapers: CourtListener, JudyRecords, LegInfo, PACER
+   Endpoint: POST /api/research-agent/query
+
+🔄 ITERATIVE REFINEMENT ENABLED
+   Continuous graph quality improvement
+   Auto-refines every 5 minutes when quality < 80%
+   Manual trigger: POST /api/graph/refine
+
+[extractor-worker-1] ⚠️ File content not found for 1utc6kneWnJmlsLEYlErVZc0gssyCdHY5. Marking task as failed.
+[extractor-worker-2] ⚠️ File content not found for 1H-tCYlmUN8gpd3VqsRCksO9Www5mKo_L. Marking task as failed.
+[extractor-worker-3] ⚠️ File content not found for 1snQzztKqWhiBOznTKctscl4en0seKaDG. Marking task as failed.
+[Autonomy] Board initialized.
+Coordinator: Task 4f365574-37fc-4632-a3f0-52e2e32d9ac9 failed: File 1KZ_06d_rTzzQkX4rJWIhUClpaK0dN0tb not found or not processed yet
+Coordinator: Dispatching task 2589449c-18e0-4c59-bc3d-0bfe1111cc67 (extraction) for file 1utc6kneWnJmlsLEYlErVZc0gssyCdHY5
+Coordinator: Task 2589449c-18e0-4c59-bc3d-0bfe1111cc67 failed: File 1utc6kneWnJmlsLEYlErVZc0gssyCdHY5 not found or not processed yet
+Coordinator: Dispatching task 35b36b6f-5019-43ae-a5f3-77c86ac76536 (extraction) for file 1H-tCYlmUN8gpd3VqsRCksO9Www5mKo_L
+Coordinator: Task 35b36b6f-5019-43ae-a5f3-77c86ac76536 failed: File 1H-tCYlmUN8gpd3VqsRCksO9Www5mKo_L not found or not processed yet
+Coordinator: Dispatching task b941c178-a5c6-4cbf-a060-5a957860bf9f (extraction) for file 1snQzztKqWhiBOznTKctscl4en0seKaDG
+Coordinator: Task b941c178-a5c6-4cbf-a060-5a957860bf9f failed: File 1snQzztKqWhiBOznTKctscl4en0seKaDG not found or not processed yet
+Coordinator: Dispatching task 83616a50-23c5-4d65-950e-d3c4d436ca98 (extraction) for file 1Sqt1W3x3MvQKpKbUk5BOslpNH0NgebrF
+Coordinator: Task 83616a50-23c5-4d65-950e-d3c4d436ca98 failed: File 1Sqt1W3x3MvQKpKbUk5BOslpNH0NgebrF not found or not processed yet
+Coordinator: Dispatching task ca91d997-43fd-41d3-b780-140aa2ff3c09 (extraction) for file 19wqni4Ts6qbWrvUGBqQRPROSkgdWEIZa
+Coordinator: Task ca91d997-43fd-41d3-b780-140aa2ff3c09 failed: File 19wqni4Ts6qbWrvUGBqQRPROSkgdWEIZa not found or not processed yet
+Coordinator: Dispatching task 057b6201-50c6-4a64-9033-7f785d3e4bf7 (extraction) for file 1GmX-kNt5KCIjKXyKcqdcimQ-ihAmjx-z
+Coordinator: Task 057b6201-50c6-4a64-9033-7f785d3e4bf7 failed: File 1GmX-kNt5KCIjKXyKcqdcimQ-ihAmjx-z not found or not processed yet
+Coordinator: Dispatching task ff61061b-beb8-45df-8830-a330a00d2608 (extraction) for file 1DflDb2tq_wU-3mBnAi08FzHyAdyAa4CT
+Coordinator: Task ff61061b-beb8-45df-8830-a330a00d2608 failed: File 1DflDb2tq_wU-3mBnAi08FzHyAdyAa4CT not found or not processed yet
+Coordinator: Dispatching task ed69b4c3-4512-477d-aa0c-e078b0bfa8cd (extraction) for file 1EGTZziUO1I6jvAdY8EXV4ScUsQ_XZnJr
+Coordinator: Task ed69b4c3-4512-477d-aa0c-e078b0bfa8cd failed: File 1EGTZziUO1I6jvAdY8EXV4ScUsQ_XZnJr not found or not processed yet
+Coordinator: Dispatching task b3d676b9-ea6a-49ac-8e15-fb7c182b3884 (extraction) for file 1SGiBAn_opo01MusJOlkQnr61QEEiuRFq
+Coordinator: Task b3d676b9-ea6a-49ac-8e15-fb7c182b3884 failed: File 1SGiBAn_opo01MusJOlkQnr61QEEiuRFq not found or not processed yet
+[Refinement Agent] Analyzing 10 potential refinement targets...
+[Refinement Agent] Executing sweep on 1 targets...
+Refining graph with openrouter...
+[Refinement Agent] Cycle failed: Error: OpenRouter Error: This request requires more credits, or fewer max_tokens. You requested up to 8192 tokens, but can only afford 6427. To increase, visit https://openrouter.ai/settings/credits and add more credits
+    at refineGraph (/Users/house/Downloads/remix_-legal-discovery-ai/server/services/llm.ts:158:27)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async executeRefinementSweep (/Users/house/Downloads/remix_-legal-discovery-ai/server/services/swarm/iterative-refinement-agent.ts:143:18)
+    at async runAgentCycle (/Users/house/Downloads/remix_-legal-discovery-ai/server/services/swarm/iterative-refinement-agent.ts:124:7)
+    at async loop (/Users/house/Downloads/remix_-legal-discovery-ai/server/services/swarm/iterative-refinement-agent.ts:82:7)
+[extractor-worker-1] ⚠️ File content not found for 1rbD_M0wYYo3nmKPm-UlXI4PqLCO9ah85. Marking task as failed.
+[extractor-worker-2] ⚠️ File content not found for 1DT29u4LjFCdSBF6HPByllY5182NXt5tt. Marking task as failed.
+[extractor-worker-3] ⚠️ File content not found for 12nZd2l-aq2Ti1H7tgZnihRYiXMD41Pds. Marking task as failed.
+Coordinator: Found 10 pending tasks.
+Coordinator: Dispatching task 6650cc4b-f0ed-46aa-8cda-546e6186a8b7 (extraction) for file 1QfGnbBYaL-CNvcSQOLNPxMgg8Tp-gcui
+Coordinator: Task 6650cc4b-f0ed-46aa-8cda-546e6186a8b7 failed: File 1QfGnbBYaL-CNvcSQOLNPxMgg8Tp-gcui not found or not processed yet
+Coordinator: Dispatching task aafab87d-90d8-40a1-8047-e2d745ca1138 (extraction) for file 121rZATDx7MpUFMskbF5xgLmojjr6uKBb
+Coordinator: Task aafab87d-90d8-40a1-8047-e2d745ca1138 failed: File 121rZATDx7MpUFMskbF5xgLmojjr6uKBb not found or not processed yet
+Coordinator: Dispatching task 3a924df0-8c92-4e5a-a889-d87ef2fb14f3 (extraction) for file 1TOjx2kFRPFZpRaIopxtnBsT26SxwkCOM
+Coordinator: Task 3a924df0-8c92-4e5a-a889-d87ef2fb14f3 failed: File 1TOjx2kFRPFZpRaIopxtnBsT26SxwkCOM not found or not processed yet
+Coordinator: Dispatching task f9401ed1-bf3e-4b5a-971b-6c6410dad41c (extraction) for file 14FdD642LaUH8IflRt0tG3GH0wK37IrBB
+Coordinator: Task f9401ed1-bf3e-4b5a-971b-6c6410dad41c failed: File 14FdD642LaUH8IflRt0tG3GH0wK37IrBB not found or not processed yet
+Coordinator: Dispatching task 1b3a6a32-fdb9-4739-a85d-64c834712445 (extraction) for file 1xbKj_kMD7IzhFrw-9JJi8tHHgCrIwr4J
+Coordinator: Task 1b3a6a32-fdb9-4739-a85d-64c834712445 failed: File 1xbKj_kMD7IzhFrw-9JJi8tHHgCrIwr4J not found or not processed yet
+Coordinator: Dispatching task fdfab785-ecd7-46e9-ad3d-9155ee353037 (extraction) for file 1zWMwb8KBltfyQ7-74aqN49W5lxBWWdJw
+Coordinator: Task fdfab785-ecd7-46e9-ad3d-9155ee353037 failed: File 1zWMwb8KBltfyQ7-74aqN49W5lxBWWdJw not found or not processed yet
+Coordinator: Dispatching task dbbd0d8d-8f28-4a3d-9b72-61d21f1b859c (extraction) for file 1Ve9hse38UMA4gYQJ8QmIPHuBDTDQ6haD
+Coordinator: Task dbbd0d8d-8f28-4a3d-9b72-61d21f1b859c failed: File 1Ve9hse38UMA4gYQJ8QmIPHuBDTDQ6haD not found or not processed yet
+Coordinator: Dispatching task 1af8b32b-edc6-4c32-9381-e16a9ed33c7f (extraction) for file 1dKEL7Li72aJY_64Hvot_RNNoGa4dWFej
+Coordinator: Task 1af8b32b-edc6-4c32-9381-e16a9ed33c7f failed: File 1dKEL7Li72aJY_64Hvot_RNNoGa4dWFej not found or not processed yet
+Coordinator: Dispatching task 1a3e4d6f-fff7-46b4-b78a-471d053978af (extraction) for file 1eARl_-bS8q3cuhDB1ZTWrzN81z2ZTMA3
+Coordinator: Task 1a3e4d6f-fff7-46b4-b78a-471d053978af failed: File 1eARl_-bS8q3cuhDB1ZTWrzN81z2ZTMA3 not found or not processed yet
+Coordinator: Dispatching task 6c6edb5c-2b8b-4382-a5d3-cc591853a16e (extraction) for file 1DPI2oGTU7V6Cugm2WE--GoRzg1JwN5KR
+Coordinator: Task 6c6edb5c-2b8b-4382-a5d3-cc591853a16e failed: File 1DPI2oGTU7V6Cugm2WE--GoRzg1JwN5KR not found or not processed yet
+start.sh: line 208:  7060 Hangup: 1               npm run dev

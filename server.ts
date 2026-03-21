@@ -3,13 +3,17 @@ import { createServer as createViteServer } from "vite";
 import cors from "cors";
 import path from "path";
 import { fileURLToPath } from "url";
+import dotenv from "dotenv";
+
+// Load environment variables from .env file
+dotenv.config();
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-import authRoutes from "./server/routes/auth.js";
 import fileRoutes from "./server/routes/files.js";
 import researchRoutes from "./server/routes/research.js";
 import agentsRoutes from "./server/routes/agents.js";
+import researchAgentRoutes from "./server/routes/research-agent.js";
 import settingsRoutes from "./server/routes/settings.js";
 import casesRoutes from "./server/routes/cases.js";
 import statsRoutes from "./server/routes/stats.js";
@@ -17,11 +21,20 @@ import eventsRoutes from "./server/routes/events.js";
 import entitiesRoutes from "./server/routes/entities.js";
 import relationshipsRoutes from "./server/routes/relationships.js";
 import graphRoutes from "./server/routes/graph.js";
+import driveRoutes from "./server/routes/drive.js";
+import scraperRoutes from "./server/routes/scraper.js";
+import timelineRoutes from "./server/routes/timeline.js";
+import annotationsRoutes from "./server/routes/annotations.js";
+import autonomyRoutes from "./server/routes/autonomy.js";
+import healthRoutes from "./server/routes/health.js";
 
 // Import convergence and swarm services
 import { startConvergenceEngine, getConvergenceStatus } from "./server/services/convergence/convergence-controller.js";
 import { startCoordinator, getSwarmStatus } from "./server/services/swarm/coordinator.js";
+import { startWorkers } from './server/services/swarm/workers.js';
 import { runBootstrap, getSystemHealth } from "./server/services/bootstrap.js";
+import { startAutonomyEngine } from "./server/services/autonomy/autonomy-controller.js";
+import { startIterativeRefinementLoop, analyzeGraphQuality } from "./server/services/swarm/iterative-refinement-agent.js";
 
 async function startServer() {
   const app = express();
@@ -51,12 +64,13 @@ async function startServer() {
   console.log('✅ Bootstrap completed successfully\n');
 
   app.use(cors());
-  app.use(express.json());
+  app.use(express.json({ limit: '50mb' }));
+  app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
   // API routes
-  app.use("/api/auth", authRoutes);
   app.use("/api/files", fileRoutes);
   app.use("/api/research", researchRoutes);
+  app.use("/api/research-agent", researchAgentRoutes);
   app.use("/api/agents", agentsRoutes);
   app.use("/api/settings", settingsRoutes);
   app.use("/api/cases", casesRoutes);
@@ -65,22 +79,29 @@ async function startServer() {
   app.use("/api/entities", entitiesRoutes);
   app.use("/api/relationships", relationshipsRoutes);
   app.use("/api/graph", graphRoutes);
+  app.use("/api/drive", driveRoutes);
+  app.use("/api/scraper", scraperRoutes);
+  app.use("/api/timeline", timelineRoutes);
+  app.use("/api/annotations", annotationsRoutes);
+  app.use("/api/autonomy", autonomyRoutes);
+  app.use("/api/health", healthRoutes);
 
-  app.get("/api/health", (req, res) => {
-    Promise.resolve(getSystemHealth()).then(health => {
-      res.json({ 
-        status: "ok", 
-        timestamp: new Date().toISOString(),
-        health,
-        env: {
-          hasClientId: !!process.env.GOOGLE_CLIENT_ID,
-          hasClientSecret: !!process.env.GOOGLE_CLIENT_SECRET,
-          hasAppUrl: !!process.env.APP_URL
-        }
+  // GET /api/graph/quality - Graph quality metrics
+  app.get("/api/graph/quality", async (req, res) => {
+    try {
+      const caseId = req.query.caseId as string | undefined;
+      const ownerId = 'local-user';
+      
+      const quality = await analyzeGraphQuality(ownerId);
+      
+      res.json({
+        success: true,
+        metrics: quality,
+        timestamp: new Date().toISOString()
       });
-    }).catch(error => {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
-    });
+    }
   });
 
   // GET /api/system/status
@@ -124,7 +145,28 @@ async function startServer() {
       console.log('Starting background services...');
       startConvergenceEngine();
       startCoordinator();
-      console.log('Background services started');
+      startWorkers();
+      startAutonomyEngine();
+      startIterativeRefinementLoop();
+      console.log('All background services started');
+      
+      // Display worker pool configuration
+      const workerCount = process.env.MAX_CONCURRENT_WORKERS || 5;
+      console.log(`\n🔥 PARALLEL PROCESSING ENABLED`);
+      console.log(`   Workers: ${workerCount} concurrent agents`);
+      console.log(`   Tip: Set MAX_CONCURRENT_WORKERS in .env to adjust (1-20)\n`);
+      
+      // Display agent system status
+      console.log(`🤖 MULTI-AGENT SYSTEM ENABLED`);
+      console.log(`   Agents: Legal Research Agent with Memory System`);
+      console.log(`   Scrapers: CourtListener, JudyRecords, LegInfo, PACER`);
+      console.log(`   Endpoint: POST /api/research-agent/query\n`);
+      
+      // Display iterative refinement status
+      console.log(`🔄 ITERATIVE REFINEMENT ENABLED`);
+      console.log(`   Continuous graph quality improvement`);
+      console.log(`   Auto-refines every 5 minutes when quality < 80%`);
+      console.log(`   Manual trigger: POST /api/graph/refine\n`);
     }, 5000);
   });
 }

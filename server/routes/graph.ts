@@ -11,15 +11,35 @@ import {
 const router = express.Router();
 
 // POST /api/graph/refine
+// Refines graph using either legacy SQLite approach (with caseId) or new iterative refinement (without caseId)
 router.post('/refine', async (req: any, res) => {
-  const { caseId } = req.body;
-  if (!caseId) {
-    return res.status(400).json({ error: 'caseId is required' });
-  }
-
+  const { caseId, useIterative = false } = req.body;
+  
   try {
+    // If useIterative flag is set OR no caseId provided, use new iterative refinement
+    if (useIterative || !caseId) {
+      const { identifyRefinementOpportunities, executeRefinementSweep } = 
+        await import('../services/swarm/iterative-refinement-agent.js');
+      
+      const opportunities = await identifyRefinementOpportunities('local-user');
+      const result = await executeRefinementSweep(opportunities, 'local-user');
+      
+      return res.json({
+        success: true,
+        method: 'iterative_refinement',
+        refined: result.refined,
+        newRelationships: result.newRelationships,
+        opportunitiesFound: opportunities.length
+      });
+    }
+    
+    // Otherwise use legacy SQLite-based refinement
     const result = await performGraphRefinement('local-user', caseId);
-    res.json({ success: true, result });
+    res.json({ 
+      success: true, 
+      method: 'sqlite_refinement',
+      result 
+    });
   } catch (error: any) {
     console.error('Error refining graph:', error);
     res.status(500).json({ error: error.message || 'Failed to refine graph' });
@@ -263,6 +283,40 @@ router.get('/convergence/status', async (req: any, res) => {
   } catch (error: any) {
     console.error('Error fetching convergence status:', error);
     res.status(500).json({ error: error.message || 'Failed to fetch convergence status' });
+  }
+});
+
+// GET /api/graph/refinement/history
+// Get refinement history with optional pagination
+router.get('/refinement/history', async (req: any, res) => {
+  try {
+    const limit = parseInt(req.query.limit as string) || 50;
+    const offset = parseInt(req.query.offset as string) || 0;
+    
+    const stmt = db.prepare(`
+      SELECT * FROM refinement_log
+      ORDER BY timestamp DESC
+      LIMIT ? OFFSET ?
+    `);
+    
+    const history = stmt.all(limit, offset).map((row: any) => ({
+      ...row,
+      metadata: row.metadata ? JSON.parse(row.metadata) : {}
+    }));
+    
+    const countStmt = db.prepare('SELECT COUNT(*) as count FROM refinement_log');
+    const total = countStmt.get() as any;
+    
+    res.json({
+      success: true,
+      history,
+      total: total.count,
+      limit,
+      offset
+    });
+  } catch (error: any) {
+    console.error('Error fetching refinement history:', error);
+    res.status(500).json({ error: error.message || 'Failed to fetch refinement history' });
   }
 });
 

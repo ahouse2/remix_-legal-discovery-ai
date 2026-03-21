@@ -1,10 +1,12 @@
 /**
  * Synthesizer Worker - Merges document chunks into final summaries
- * Aggregates embeddings, entities, and relationships from parallel processing
+ * Aggregates embeddings, entities, relationships from parallel processing
+ * Enhanced with timeline generation and event clustering
  */
 
 import db, { swarmDB } from '../db.js';
 import { getSession } from '../neo4j.js';
+import { generateTimelineSuggestions, extractAndEnhanceEvents } from '../synthesizer/timeline-generation.js';
 
 export interface SynthesisResult {
   fileId: string;
@@ -298,6 +300,38 @@ async function saveToDatabase(synthesis: SynthesisResult, caseId?: string) {
   }
 
   console.log(`[SynthesizerWorker] Saved ${synthesis.entities.length} entities, ${synthesis.relationships.length} relationships, ${synthesis.events.length} events to SQLite`);
+
+  // === NEW: Generate timeline suggestions after saving events ===
+  try {
+    console.log('[SynthesizerWorker] Generating timeline suggestions...');
+    const suggestions = await generateTimelineSuggestions(ownerId, caseId || file.caseId);
+    
+    if (suggestions.length > 0) {
+      // Save suggestions to database for later retrieval
+      const stmtSuggestion = db.prepare(`
+        INSERT INTO timeline_suggestions (name, description, filterType, filterValue, eventCount, confidence, caseId, ownerId, createdAt)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+      
+      for (const suggestion of suggestions) {
+        stmtSuggestion.run(
+          suggestion.name,
+          suggestion.description,
+          suggestion.filterType,
+          suggestion.filterValue || null,
+          suggestion.eventCount,
+          suggestion.confidence,
+          caseId || file.caseId,
+          ownerId,
+          new Date().toISOString()
+        );
+      }
+      
+      console.log(`[SynthesizerWorker] Generated ${suggestions.length} timeline suggestions`);
+    }
+  } catch (error: any) {
+    console.error('[SynthesizerWorker] Timeline generation error:', error.message);
+  }
 }
 
 async function saveToNeo4j(synthesis: SynthesisResult, caseId?: string) {

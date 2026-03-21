@@ -1,0 +1,70 @@
+[H[2J[3J
+[0;36m╔══════════════════════════════════════════════════════════╗[0m
+[0;36m║                                                          ║[0m
+[0;36m║     ⚖️  Legal Discovery AI - One-Click Launch  ⚖️        ║[0m
+[0;36m║                                                          ║[0m
+[0;36m║   Local-First Swarm-Powered Knowledge Graph System      ║[0m
+[0;36m║                                                          ║[0m
+[0;36m║   Mode: [1;33mDEVELOPMENT (HMR enabled)[0m                          [0;36m║[0m
+[0;36m╚══════════════════════════════════════════════════════════╝[0m
+
+[0;34m[1/6] Checking Node.js installation...[0m
+[0;32m   ✓ Node.js v24.13.0[0m
+[0;32m   ✓ npm 11.6.2[0m
+[0;34m[2/6] Checking dependencies...[0m
+[0;32m   ✓ Dependencies verified[0m
+[0;34m[3/6] Setting up data directory...[0m
+[0;32m   ✓ Data directory exists[0m [1;37m(Database: 144M)[0m
+[0;34m[4/6] Checking environment configuration...[0m
+[0;32m   ✓ Environment file exists[0m
+[0;32m   ✓ OpenRouter API key configured[0m
+[0;32m   ✓ Ollama base URL configured[0m
+[0;32m   ✓ Neo4j configured[0m
+[0;34m[5/6] Preparing development environment...[0m
+[0;32m   ✓ Ready for development[0m
+
+[0;35m╔══════════════════════════════════════════════════════════╗[0m
+[0;35m║                  Configuration Summary                   ║[0m
+[0;35m╠══════════════════════════════════════════════════════════╣[0m
+[0;35m║[0m                                                      [0;35m║[0m
+[0;35m║[0m  Mode:            [1;37mDevelopment (HMR)[0m          [0;35m║[0m
+[0;35m║[0m  Database:        [0;32mSQLite (better-sqlite3)[0m                [0;35m║[0m
+[0;35m║[0m  Knowledge Graph: [1;37mNeo4j (optional)[0m                     [0;35m║[0m
+[0;35m║[0m  Processing:      [1;37mMulti-Agent Swarm[0m                     [0;35m║[0m
+[0;35m║[0m  Convergence:     [1;37mEntity Resolution + Inference[0m          [0;35m║[0m
+[0;35m║[0m                                                      [0;35m║[0m
+[0;35m╚══════════════════════════════════════════════════════════╝[0m
+
+[0;34m[6/6] Starting server...[0m
+
+[0;32m╔══════════════════════════════════════════════════════════╗[0m
+[0;32m║                                                          ║[0m
+[0;32m║              🚀 Launching Application...                 ║[0m
+[0;32m║                                                          ║[0m
+[0;32m║   Development mode with Hot Module Replacement           ║[0m
+[0;32m║                                                          ║[0m
+[0;32m║   Access at: http://localhost:3000                       ║[0m
+[0;32m║   Press Ctrl+C to stop                                   ║[0m
+[0;32m║                                                          ║[0m
+[0;32m╚══════════════════════════════════════════════════════════╝[0m
+
+
+> react-example@0.0.0 dev
+> tsx server.ts
+
+API key should be set when using the Gemini API.
+API key should be set when using the Gemini API.
+[dotenv@17.3.1] injecting env (14) from .env -- tip: 🔐 prevent committing .env to code: https://dotenvx.com/precommit
+
+🚀 Legal Discovery AI - Starting...
+
+Running system bootstrap...
+[Neo4j] Connecting with config: {
+  uri: 'neo4j+s://9615399a.databases.neo4j.io',
+  isSecure: true,
+  config: 'using URL defaults'
+}
+✅ Bootstrap completed successfully
+
+Server running on http://localhost:3000
+start.sh: line 208:  7259 Hangup: 1               npm run dev

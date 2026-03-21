@@ -23,6 +23,7 @@ interface IndexedFile {
 }
 
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { EnhancedUploadTracker } from '@/components/EnhancedUploadTracker';
 
 export default function Files() {
   const { activeCase } = useCases();
@@ -63,6 +64,9 @@ export default function Files() {
   const [indexingProgress, setIndexingProgress] = useState<{ total: number; current: number; speed: number; unit: string } | null>(null);
   const [throughputData, setThroughputData] = useState<{ time: number; speed: number }[]>([]);
   const throughputInterval = useRef<any>(null);
+  
+  // Current upload operation for EnhancedUploadTracker
+  const [currentUpload, setCurrentUpload] = useState<{ name: string; size: number } | null>(null);
 
   const fetchFiles = async () => {
     if (!user) return;
@@ -146,6 +150,14 @@ export default function Files() {
       const filesToIndex = data.files;
       totalBytes = filesToIndex.reduce((acc: number, f: any) => acc + (parseInt(f.size) || 0), 0);
       
+      // Set current upload operation for EnhancedUploadTracker
+      if (filesToIndex.length > 0) {
+        setCurrentUpload({
+          name: `Indexing ${filesToIndex.length} file(s)`,
+          size: totalBytes
+        });
+      }
+      
       setIndexingProgress({ total: filesToIndex.length, current: 0, speed: 0, unit: 'MB/s' });
 
       const batchSize = 20;
@@ -194,6 +206,11 @@ export default function Files() {
         setThroughputData(prev => [...prev.slice(-19), { time: Date.now(), speed: currentSpeed }]);
       }
       
+      // Complete the upload tracker
+      if (currentUpload) {
+        setCurrentUpload(null);
+      }
+      
       // Refresh files list
       await fetchFiles();
       
@@ -205,6 +222,8 @@ export default function Files() {
       } else {
         alert(`Failed to index files: ${errorMessage}`);
       }
+      // Clear upload tracker on error
+      setCurrentUpload(null);
     } finally {
       setLoading(false);
       setIsPaused(false);
@@ -227,29 +246,60 @@ export default function Files() {
     setIsCancelled(false);
     setThroughputData([]);
     
-    setIndexingProgress({ total: unprocessedFiles.length, current: 0, speed: 0, unit: 'files/s' });
-    
+    // Use parallel processing with batch endpoint
     try {
-      // Process in batches of 3 to avoid overwhelming the API
-      const batchSize = 3;
-      let processedCount = 0;
-      for (let i = 0; i < unprocessedFiles.length; i += batchSize) {
-        await waitIfPaused();
-        if (isCancelledRef.current) break;
-
-        const batchStartTime = Date.now();
-        const batch = unprocessedFiles.slice(i, i + batchSize);
-        const promises = batch.map(file => handleProcess(file, idToken));
-        await Promise.allSettled(promises);
-        
-        const batchEndTime = Date.now();
-        const batchDuration = (batchEndTime - batchStartTime) / 1000;
-        const currentSpeed = batch.length / (batchDuration || 1); // files/s
-        
-        processedCount += batch.length;
-        setIndexingProgress(prev => prev ? { ...prev, current: processedCount, speed: currentSpeed } : null);
-        setThroughputData(prev => [...prev.slice(-19), { time: Date.now(), speed: currentSpeed }]);
+      const fileIds = unprocessedFiles.map(f => f.id);
+      
+      // Queue all files for parallel processing
+      const batchRes = await fetch('/api/files/batch-process', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${idToken}`
+        },
+        body: JSON.stringify({
+          fileIds,
+          caseId: activeCase?.id
+        })
+      });
+      
+      if (!batchRes.ok) {
+        throw new Error(await batchRes.text());
       }
+      
+      const batchData = await batchRes.json();
+      const batchId = batchData.batchId;
+      
+      console.log(`🚀 Queued ${batchData.queued} files for parallel processing (Batch ID: ${batchId})`);
+      
+      // Set up progress tracking
+      setIndexingProgress({ total: unprocessedFiles.length, current: 0, speed: 0, unit: 'files/s' });
+      
+      // Poll for progress
+      const progressInterval = setInterval(async () => {
+        try {
+          const progressRes = await fetch(`/api/files/batch-progress/${batchId}`);
+          const progress = await progressRes.json();
+          
+          setIndexingProgress(prev => prev ? {
+            ...prev,
+            current: progress.completed + progress.processing,
+            speed: (progress.completed / (progress.total || 1)) * 5 // Estimated files/s
+          } : null);
+          
+          if (progress.percentComplete >= 100) {
+            clearInterval(progressInterval);
+            await fetchFiles();
+            setCurrentUpload(null);
+          }
+        } catch (progressError) {
+          console.error('Error polling progress:', progressError);
+        }
+      }, 2000);
+      
+    } catch (err: any) {
+      console.error('Failed to queue batch process:', err);
+      alert(`Failed to start parallel processing: ${err.message}`);
     } finally {
       setLoading(false);
       setIsPaused(false);
@@ -361,6 +411,20 @@ export default function Files() {
         <div className="bg-red-500/10 border border-red-500/50 text-red-400 px-4 py-3 rounded-md">
           {error}
         </div>
+      )}
+
+      {/* Enhanced Upload Tracker with Sparkline */}
+      {currentUpload && indexingProgress && (
+        <EnhancedUploadTracker 
+          fileName={currentUpload.name}
+          fileSize={currentUpload.size}
+          uploadedBytes={(indexingProgress.current / indexingProgress.total) * currentUpload.size}
+          status={indexingProgress.current >= indexingProgress.total ? 'processing' : 'uploading'}
+          speedMbps={indexingProgress.speed}
+          onUploadComplete={() => {
+            console.log('Upload complete');
+          }}
+        />
       )}
 
       <div className="flex gap-4 items-center">

@@ -16,15 +16,23 @@ router.get('/openrouter/models', async (req: any, res) => {
     const userSettings = userSettingsDoc || {};
     const apiKey = userSettings?.openRouterApiKey || process.env.OPENROUTER_API_KEY;
     
+    console.log('[OpenRouter] Fetching models:', {
+      hasDbKey: !!userSettings?.openRouterApiKey,
+      hasEnvKey: !!process.env.OPENROUTER_API_KEY,
+      usingKey: apiKey ? 'present' : 'missing'
+    });
+    
     if (!apiKey) {
+      console.log('[OpenRouter] No API key available');
       return res.json([]);
     }
     
     const models = await fetchOpenRouterModels(apiKey);
+    console.log(`[OpenRouter] Found ${models.length} models`);
     res.json(models);
-  } catch (error) {
-    console.error('Failed to fetch OpenRouter models:', error);
-    res.status(500).json({ error: 'Failed to fetch models' });
+  } catch (error: any) {
+    console.error('[OpenRouter] Failed to fetch models:', error.message);
+    res.status(500).json({ error: error.message || 'Failed to fetch models' });
   }
 });
 
@@ -54,7 +62,14 @@ router.get('/gemini/models', async (req: any, res) => {
     const userSettings = userSettingsDoc || {};
     const apiKey = userSettings?.geminiApiKey || process.env.GEMINI_API_KEY;
     
+    console.log('[Gemini] Fetching models:', {
+      hasDbKey: !!userSettings?.geminiApiKey,
+      hasEnvKey: !!process.env.GEMINI_API_KEY,
+      usingKey: apiKey ? 'present' : 'missing'
+    });
+    
     if (!apiKey) {
+      console.log('[Gemini] No API key available');
       return res.json([]);
     }
     
@@ -70,9 +85,10 @@ router.get('/gemini/models', async (req: any, res) => {
         description: m.description
       }));
     
+    console.log(`[Gemini] Found ${models.length} models`);
     res.json(models);
   } catch (error: any) {
-    console.error('Failed to fetch Gemini models:', error.message);
+    console.error('[Gemini] Failed to fetch models:', error.message);
     res.status(500).json({ error: error.message || 'Failed to fetch models' });
   }
 });
@@ -90,13 +106,13 @@ router.get('/config', async (req: any, res) => {
       ollamaModel: userSettings?.ollamaModel || process.env.OLLAMA_MODEL || 'llama3',
       ollamaBaseUrl: userSettings?.ollamaBaseUrl || process.env.OLLAMA_BASE_URL || 'http://localhost:11434',
       openRouterModel: userSettings?.openRouterModel || process.env.OPENROUTER_MODEL || 'google/gemini-2.0-flash-001',
-      geminiModel: userSettings?.geminiModel || 'gemini-2.0-flash-lite-preview',
+      geminiModel: userSettings?.geminiModel || 'gemini-2.0-flash-exp',
       
-      // API Keys (masked for security)
+      // API Keys (return empty string for editing, not masked)
       hasOpenRouterKey: !!(userSettings?.openRouterApiKey || process.env.OPENROUTER_API_KEY),
       hasGeminiKey: !!(userSettings?.geminiApiKey || process.env.GEMINI_API_KEY),
-      openRouterApiKey: userSettings?.openRouterApiKey ? '********' : null,
-      geminiApiKey: userSettings?.geminiApiKey ? '********' : null,
+      openRouterApiKey: userSettings?.openRouterApiKey || '',
+      geminiApiKey: userSettings?.geminiApiKey || '',
       
       // Neo4j Settings
       neo4jUri: userSettings?.neo4jUri || process.env.NEO4J_URI || null,
@@ -142,6 +158,13 @@ router.post('/config', async (req: any, res) => {
   } = req.body;
   
   try {
+    console.log('[Settings] Received config update:', {
+      llmProvider,
+      hasOpenRouterKey: !!openRouterApiKey,
+      hasGeminiKey: !!geminiApiKey,
+      hasNeo4jPassword: !!neo4jPassword
+    });
+    
     const userSettingsDoc = db.prepare('SELECT * FROM settings WHERE uid = ?').get('local-user') as any;
     const currentSettings = userSettingsDoc || {};
     
@@ -158,36 +181,37 @@ router.post('/config', async (req: any, res) => {
       maxConcurrentWorkers: maxConcurrentWorkers !== undefined ? maxConcurrentWorkers : currentSettings.maxConcurrentWorkers,
       workerHeartbeatInterval: workerHeartbeatInterval !== undefined ? workerHeartbeatInterval : currentSettings.workerHeartbeatInterval,
       convergenceSweepInterval: convergenceSweepInterval !== undefined ? convergenceSweepInterval : currentSettings.convergenceSweepInterval,
-      autoRunConvergence: autoRunConvergence !== undefined ? autoRunConvergence : currentSettings.autoRunConvergence,
+      autoRunConvergence: autoRunConvergence !== undefined ? (autoRunConvergence ? 1 : 0) : currentSettings.autoRunConvergence,
       entityResolutionThreshold: entityResolutionThreshold !== undefined ? entityResolutionThreshold : currentSettings.entityResolutionThreshold,
       inferenceMinConfidence: inferenceMinConfidence !== undefined ? inferenceMinConfidence : currentSettings.inferenceMinConfidence,
       updatedAt: new Date().toISOString()
     };
 
-    // Update API keys only if provided (and not masked value)
-    if (openRouterApiKey && openRouterApiKey !== '********') {
-      updateData.openRouterApiKey = openRouterApiKey;
+    // Update API keys only if provided (handle empty string as "clear the key")
+    if (openRouterApiKey !== undefined) {
+      updateData.openRouterApiKey = openRouterApiKey || null;
     }
-    if (geminiApiKey && geminiApiKey !== '********') {
-      updateData.geminiApiKey = geminiApiKey;
+    if (geminiApiKey !== undefined) {
+      updateData.geminiApiKey = geminiApiKey || null;
     }
-    if (neo4jPassword && neo4jPassword !== '********') {
-      updateData.neo4jPassword = neo4jPassword;
+    if (neo4jPassword !== undefined) {
+      updateData.neo4jPassword = neo4jPassword || null;
     }
 
     const stmt = db.prepare(`
       INSERT INTO settings (
-        uid, llmProvider, ollamaModel, ollamaBaseUrl, openRouterModel, openRouterApiKey,
+        uid, llmProvider, ollamaModel, ollamaBaseUrl, openRouterModel, geminiModel, openRouterApiKey,
         geminiApiKey, neo4jUri, neo4jUser, neo4jPassword,
         maxConcurrentWorkers, workerHeartbeatInterval, convergenceSweepInterval,
         autoRunConvergence, entityResolutionThreshold, inferenceMinConfidence, updatedAt
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(uid) DO UPDATE SET
         llmProvider = excluded.llmProvider,
         ollamaModel = excluded.ollamaModel,
         ollamaBaseUrl = excluded.ollamaBaseUrl,
         openRouterModel = excluded.openRouterModel,
+        geminiModel = excluded.geminiModel,
         openRouterApiKey = excluded.openRouterApiKey,
         geminiApiKey = excluded.geminiApiKey,
         neo4jUri = excluded.neo4jUri,
@@ -208,6 +232,7 @@ router.post('/config', async (req: any, res) => {
       updateData.ollamaModel,
       updateData.ollamaBaseUrl,
       updateData.openRouterModel,
+      updateData.geminiModel,
       updateData.openRouterApiKey,
       updateData.geminiApiKey,
       updateData.neo4jUri,

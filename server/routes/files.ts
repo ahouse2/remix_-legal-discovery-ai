@@ -5,6 +5,7 @@ import { getDriveClientForUser } from '../services/drive.js';
 import db, { swarmDB } from '../services/db.js';
 import crypto from 'crypto';
 import { queueFileForProcessing, getProcessingProgress } from '../services/swarm/coordinator.js';
+import { queueFilesForProcessing, getBatchProgress, startParallelWorkers } from '../services/swarm/parallel-workers.js';
 
 const router = express.Router();
 
@@ -256,180 +257,182 @@ router.post('/process', async (req: any, res) => {
     const userSettingsDoc = db.prepare('SELECT * FROM settings WHERE uid = ?').get('local-user') as any;
     const userSettings = userSettingsDoc || {};
     
-    const { summary, entities, relationships, events, topics, embedding } = await analyzeDocument(
-      buffer,
-      exportMimeType,
-      name,
-      userSettings
-    );
+    res.json({
+      message: 'Processing initialized',
+      fileId: fileId,
+      status: 'background_active',
+      tracking: `/api/files/${fileId}/progress`
+    });
 
-    // Push to Neo4j and SQLite asynchronously to not block the response
+    // Run analysis asynchronously
     (async () => {
-      // 1. Save to SQLite
       try {
-        const stmtFile = db.prepare(`
-          INSERT INTO files (id, name, mimeType, summary, topics, embedding, ownerId, caseId, processed, createdAt, fileHash, originalContent)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-          ON CONFLICT(id) DO UPDATE SET
-            name = excluded.name,
-            summary = excluded.summary,
-            topics = excluded.topics,
-            embedding = excluded.embedding,
-            processed = excluded.processed,
-            fileHash = excluded.fileHash,
-            originalContent = excluded.originalContent
-        `);
-        stmtFile.run(
-          fileId,
+        console.log(`[Background] Starting high-fidelity analysis for ${name}...`);
+        const { summary, entities, relationships, events, topics, embedding } = await analyzeDocument(
+          buffer,
+          exportMimeType,
           name,
-          mimeType,
-          summary,
-          JSON.stringify(topics),
-          JSON.stringify(embedding),
-          'local-user',
-          caseId,
-          1,
-          new Date().toISOString(),
-          fileHash,
-          buffer
+          userSettings
         );
-        console.log('File saved to SQLite:', fileId);
 
-        // Save entities
-        const stmtEntity = db.prepare(`
-          INSERT INTO entities (name, type, description, properties, fileId, ownerId, caseId)
-          VALUES (?, ?, ?, ?, ?, ?, ?)
-        `);
-        for (const e of entities) {
-          stmtEntity.run(e.name, e.type, e.description || null, e.properties ? JSON.stringify(e.properties) : null, fileId, 'local-user', caseId);
-        }
+        // 1. Save to SQLite
+        try {
+          const stmtFile = db.prepare(`
+            INSERT INTO files (id, name, mimeType, summary, topics, embedding, ownerId, caseId, processed, createdAt, fileHash, originalContent)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+              name = excluded.name,
+              summary = excluded.summary,
+              topics = excluded.topics,
+              embedding = excluded.embedding,
+              processed = excluded.processed,
+              fileHash = excluded.fileHash,
+              originalContent = excluded.originalContent
+          `);
+          stmtFile.run(
+            fileId,
+            name,
+            mimeType,
+            summary,
+            JSON.stringify(topics),
+            JSON.stringify(embedding),
+            'local-user',
+            caseId,
+            1,
+            new Date().toISOString(),
+            fileHash,
+            buffer
+          );
+          console.log('[Background] File saved to SQLite:', fileId);
 
-        // Save relationships
-        if (relationships && relationships.length > 0) {
-          const stmtRel = db.prepare(`
-            INSERT INTO relationships (sourceEntity, targetEntity, type, description, fileId, ownerId, caseId)
+          // Save entities
+          const stmtEntity = db.prepare(`
+            INSERT INTO entities (name, type, description, properties, fileId, ownerId, caseId)
             VALUES (?, ?, ?, ?, ?, ?, ?)
           `);
-          for (const r of relationships) {
-            stmtRel.run(r.source, r.target, r.type, r.description || null, fileId, 'local-user', caseId);
+          for (const e of entities) {
+            stmtEntity.run(e.name, e.type, e.description || null, e.properties ? JSON.stringify(e.properties) : null, fileId, 'local-user', caseId);
           }
-        }
 
-        // Save events
-        const stmtEvent = db.prepare(`
-          INSERT INTO events (date, description, involvedEntities, fileId, ownerId, caseId)
-          VALUES (?, ?, ?, ?, ?, ?)
-        `);
-        for (const e of events) {
-          stmtEvent.run(e.date, e.description, e.involvedEntities ? JSON.stringify(e.involvedEntities) : null, fileId, 'local-user', caseId);
-        }
-
-        console.log('Entities, relationships, and events saved to SQLite');
-
-      } catch (err) {
-        console.error('SQLite save error:', err);
-      }
-
-      // 2. Save to Neo4j
-      const session = getSession();
-      try {
-        // Create the EvidenceFile node
-        await session.run(
-          `MERGE (f:EvidenceFile {id: $fileId})
-           SET f.name = $name, f.summary = $summary, f.mimeType = $mimeType, f.ownerId = $uid`,
-          { fileId, name, summary, mimeType, uid: 'local-user' }
-        );
-
-        // Create Entity nodes and link them
-        for (const entity of entities) {
-          await session.run(
-            `MERGE (ent:Entity {name: $name, ownerId: $uid})
-             SET ent.type = $type, ent.description = $description, ent.properties = $properties
-             MERGE (f:EvidenceFile {id: $fileId})
-             MERGE (f)-[:MENTIONS]->(ent)`,
-            { 
-              name: entity.name, 
-              type: entity.type || 'UNKNOWN', 
-              description: entity.description || '',
-              properties: entity.properties ? JSON.stringify(entity.properties) : '',
-              fileId, 
-              uid: 'local-user' 
+          // Save relationships
+          if (relationships && relationships.length > 0) {
+            const stmtRel = db.prepare(`
+              INSERT INTO relationships (sourceEntity, targetEntity, type, description, fileId, ownerId, caseId)
+              VALUES (?, ?, ?, ?, ?, ?, ?)
+            `);
+            for (const r of relationships) {
+              stmtRel.run(r.source, r.target, r.type, r.description || null, fileId, 'local-user', caseId);
             }
-          );
+          }
+
+          // Save events
+          const stmtEvent = db.prepare(`
+            INSERT INTO events (date, description, involvedEntities, fileId, ownerId, caseId)
+            VALUES (?, ?, ?, ?, ?, ?)
+          `);
+          for (const e of events) {
+            stmtEvent.run(e.date, e.description, e.involvedEntities ? JSON.stringify(e.involvedEntities) : null, fileId, 'local-user', caseId);
+          }
+
+          console.log('[Background] Entities, relationships, and events saved to SQLite');
+
+        } catch (err) {
+          console.error('[Background] SQLite save error:', err);
         }
 
-        // Create explicit relationships between entities
-        if (relationships && relationships.length > 0) {
-          for (const rel of relationships) {
-            // Sanitize relationship type (must be uppercase, no spaces)
-            const relType = (rel.type || 'RELATED_TO').toUpperCase().replace(/[^A-Z0-9_]/g, '_');
+        // 2. Save to Neo4j
+        const session = getSession();
+        try {
+          // Create the EvidenceFile node
+          await session.run(
+            `MERGE (f:EvidenceFile {id: $fileId})
+             SET f.name = $name, f.summary = $summary, f.mimeType = $mimeType, f.ownerId = $uid`,
+            { fileId, name, summary, mimeType, uid: 'local-user' }
+          );
+
+          // Create Entity nodes and link them
+          for (const entity of entities) {
             await session.run(
-              `MERGE (source:Entity {name: $sourceName, ownerId: $uid})
-               MERGE (target:Entity {name: $targetName, ownerId: $uid})
-               MERGE (source)-[r:${relType}]->(target)
-               SET r.description = $description, r.fileId = $fileId`,
-              {
-                sourceName: rel.source,
-                targetName: rel.target,
-                description: rel.description || '',
-                fileId,
-                uid: 'local-user'
+              `MERGE (ent:Entity {name: $name, ownerId: $uid})
+               SET ent.type = $type, ent.description = $description, ent.properties = $properties
+               MERGE (f:EvidenceFile {id: $fileId})
+               MERGE (f)-[:MENTIONS]->(ent)`,
+              { 
+                name: entity.name, 
+                type: entity.type || 'UNKNOWN', 
+                description: entity.description || '',
+                properties: entity.properties ? JSON.stringify(entity.properties) : '',
+                fileId, 
+                uid: 'local-user' 
               }
             );
           }
-        }
 
-        // Create FactPattern/Event nodes and link them to the file and involved entities
-        for (const event of events) {
-          await session.run(
-            `MERGE (e:Event {description: $description, ownerId: $uid})
-             SET e.date = $date
-             MERGE (f:EvidenceFile {id: $fileId})
-             MERGE (f)-[:REVEALS_FACT]->(e)`,
-            { description: event.description, date: event.date || 'Unknown', fileId, uid: 'local-user' }
-          );
-
-          if (event.involvedEntities && event.involvedEntities.length > 0) {
-            for (const entityName of event.involvedEntities) {
+          // Create explicit relationships between entities
+          if (relationships && relationships.length > 0) {
+            for (const rel of relationships) {
+              // Sanitize relationship type (must be uppercase, no spaces)
+              const relType = (rel.type || 'RELATED_TO').toUpperCase().replace(/[^A-Z0-9_]/g, '_');
               await session.run(
-                `MERGE (e:Event {description: $description, ownerId: $uid})
-                 MERGE (ent:Entity {name: $entityName, ownerId: $uid})
-                 MERGE (e)-[:INVOLVES]->(ent)`,
-                { description: event.description, entityName, uid: 'local-user' }
+                `MERGE (source:Entity {name: $sourceName, ownerId: $uid})
+                 MERGE (target:Entity {name: $targetName, ownerId: $uid})
+                 MERGE (source)-[r:${relType}]->(target)
+                 SET r.description = $description, r.fileId = $fileId`,
+                {
+                  sourceName: rel.source,
+                  targetName: rel.target,
+                  description: rel.description || '',
+                  fileId,
+                  uid: 'local-user'
+                }
               );
             }
           }
-        }
 
-        // Create LegalTheory nodes and link them to the file
-        for (const topic of topics) {
-          await session.run(
-            `MERGE (t:LegalTheory {name: $topic, ownerId: $uid})
-             MERGE (f:EvidenceFile {id: $fileId})
-             MERGE (f)-[:SUPPORTS_THEORY]->(t)`,
-            { topic, fileId, uid: 'local-user' }
-          );
-        }
+          // Create FactPattern/Event nodes and link them to the file and involved entities
+          for (const event of events) {
+            await session.run(
+              `MERGE (e:Event {description: $description, ownerId: $uid})
+               SET e.date = $date
+               MERGE (f:EvidenceFile {id: $fileId})
+               MERGE (f)-[:REVEALS_FACT]->(e)`,
+              { description: event.description, date: event.date || 'Unknown', fileId, uid: 'local-user' }
+            );
 
-      } catch (err) {
-        console.error('Neo4j ingestion error:', err);
-      } finally {
-        await session.close();
+            if (event.involvedEntities && event.involvedEntities.length > 0) {
+              for (const entityName of event.involvedEntities) {
+                await session.run(
+                  `MERGE (e:Event {description: $description, ownerId: $uid})
+                   MERGE (ent:Entity {name: $entityName, ownerId: $uid})
+                   MERGE (e)-[:INVOLVES]->(ent)`,
+                  { description: event.description, entityName, uid: 'local-user' }
+                );
+              }
+            }
+          }
+
+          // Create LegalTheory nodes and link them to the file
+          for (const topic of topics) {
+            await session.run(
+              `MERGE (t:LegalTheory {name: $topic, ownerId: $uid})
+               MERGE (f:EvidenceFile {id: $fileId})
+               MERGE (f)-[:SUPPORTS_THEORY]->(t)`,
+              { topic, fileId, uid: 'local-user' }
+            );
+          }
+
+        } catch (err) {
+          console.error('[Background] Neo4j ingestion error:', err);
+        } finally {
+          await session.close();
+        }
+      } catch (error: any) {
+        console.error(`[Background] Async processing failed for ${name}:`, error);
       }
     })();
-
-    res.json({
-      summary,
-      entities,
-      relationships,
-      events,
-      topics,
-      embedding
-    });
-
   } catch (error: any) {
-    console.error('Error processing file:', error);
-    res.status(500).json({ error: error.message || 'Failed to process file' });
+    console.error('Error starting file process:', error);
+    res.status(500).json({ error: error.message || 'Failed to initialize processing' });
   }
 });
 
@@ -570,6 +573,120 @@ router.get('/swarm/status', (req: any, res) => {
   } catch (error: any) {
     console.error('Error fetching swarm status:', error);
     res.status(500).json({ error: error.message || 'Failed to fetch swarm status' });
+  }
+});
+
+// POST /api/files/batch-process
+// Queue multiple files for parallel processing using worker pool
+router.post('/batch-process', async (req: any, res) => {
+  const { fileIds, caseId } = req.body;
+  
+  if (!fileIds || !Array.isArray(fileIds)) {
+    return res.status(400).json({ error: 'fileIds array is required' });
+  }
+  
+  try {
+    // Get file details from database
+    const files = fileIds.map(id => {
+      const file = db.prepare('SELECT id, driveId, name, mimeType FROM files WHERE id = ?').get(id) as any;
+      if (!file) throw new Error(`File not found: ${id}`);
+      return {
+        ...file,
+        caseId: caseId || file.caseId
+      };
+    });
+    
+    // Queue all files for parallel processing
+    const result = await queueFilesForProcessing(files, 'local-user');
+    
+    console.log(`📦 Queued ${result.queued} files for parallel processing`);
+    
+    res.json({
+      success: true,
+      message: `Queued ${result.queued} files for parallel processing`,
+      batchId: result.parentId,
+      queued: result.queued
+    });
+  } catch (error: any) {
+    console.error('Error queuing batch process:', error);
+    res.status(500).json({ error: error.message || 'Failed to queue batch process' });
+  }
+});
+
+// GET /api/files/batch-progress/:batchId
+// Get processing progress for a batch of files
+router.get('/batch-progress/:batchId', (req: any, res) => {
+  const { batchId } = req.params;
+  
+  try {
+    const progress = getBatchProgress(batchId);
+    
+    res.json({
+      batchId,
+      ...progress,
+      status: progress.percentComplete === 100 ? 'complete' : 
+              progress.processing > 0 ? 'processing' : 
+              progress.pending > 0 ? 'queued' : 'unknown'
+    });
+  } catch (error: any) {
+    console.error('Error fetching batch progress:', error);
+    res.status(500).json({ error: error.message || 'Failed to fetch batch progress' });
+  }
+});
+
+// GET /api/workers/status
+// Get parallel worker pool status
+router.get('/workers/status', (req: any, res) => {
+  try {
+    const { getWorkerPoolStatus } = require('../services/swarm/parallel-workers.js');
+    const status = getWorkerPoolStatus();
+    
+    res.json({
+      active: status.active,
+      totalWorkers: status.totalWorkers,
+      busyWorkers: status.busyWorkers,
+      idleWorkers: status.idleWorkers,
+      totalTasksCompleted: status.totalTasksCompleted,
+      workers: status.workers,
+      concurrency: process.env.MAX_CONCURRENT_WORKERS || 5
+    });
+  } catch (error: any) {
+    console.error('Error fetching worker status:', error);
+    res.status(500).json({ error: error.message || 'Failed to fetch worker status' });
+  }
+});
+
+// POST /api/workers/scale
+// Scale worker pool up or down
+router.post('/workers/scale', (req: any, res) => {
+  const { count } = req.body;
+  
+  if (!count || count < 1 || count > 20) {
+    return res.status(400).json({ error: 'Worker count must be between 1 and 20' });
+  }
+  
+  try {
+    const { stopParallelWorkers } = require('../services/swarm/parallel-workers.js');
+    
+    // Stop existing workers
+    stopParallelWorkers();
+    
+    // Update environment variable
+    process.env.MAX_CONCURRENT_WORKERS = count.toString();
+    
+    // Restart workers with new count
+    setTimeout(() => {
+      startParallelWorkers();
+    }, 500);
+    
+    res.json({
+      success: true,
+      message: `Scaling worker pool to ${count} workers`,
+      newCount: count
+    });
+  } catch (error: any) {
+    console.error('Error scaling workers:', error);
+    res.status(500).json({ error: error.message || 'Failed to scale workers' });
   }
 });
 

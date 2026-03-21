@@ -24,8 +24,8 @@ db.exec(`
     ollamaModel TEXT,
     ollamaBaseUrl TEXT,
     openRouterModel TEXT,
-    openRouterApiKey TEXT,
     geminiModel TEXT,
+    openRouterApiKey TEXT,
     geminiApiKey TEXT,
     neo4jUri TEXT,
     neo4jUser TEXT,
@@ -93,6 +93,63 @@ db.exec(`
     involvedEntities TEXT -- JSON array
   );
 
+  -- Event relationship tables for timeline
+  CREATE TABLE IF NOT EXISTS topics (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT UNIQUE,
+    description TEXT,
+    ownerId TEXT DEFAULT 'local-user'
+  );
+
+  CREATE TABLE IF NOT EXISTS legal_theories (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT UNIQUE,
+    description TEXT,
+    ownerId TEXT DEFAULT 'local-user'
+  );
+
+  CREATE TABLE IF NOT EXISTS parties (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT UNIQUE,
+    role TEXT,
+    ownerId TEXT DEFAULT 'local-user'
+  );
+
+  CREATE TABLE IF NOT EXISTS event_topics (
+    event_id INTEGER,
+    topic_id INTEGER,
+    PRIMARY KEY (event_id, topic_id),
+    FOREIGN KEY (event_id) REFERENCES events(id),
+    FOREIGN KEY (topic_id) REFERENCES topics(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS event_legal_theories (
+    event_id INTEGER,
+    theory_id INTEGER,
+    PRIMARY KEY (event_id, theory_id),
+    FOREIGN KEY (event_id) REFERENCES events(id),
+    FOREIGN KEY (theory_id) REFERENCES legal_theories(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS event_parties (
+    event_id INTEGER,
+    party_id INTEGER,
+    PRIMARY KEY (event_id, party_id),
+    FOREIGN KEY (event_id) REFERENCES events(id),
+    FOREIGN KEY (party_id) REFERENCES parties(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS event_citations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_id INTEGER,
+    document_id TEXT,
+    document_name TEXT,
+    document_type TEXT,
+    page_number INTEGER,
+    FOREIGN KEY (event_id) REFERENCES events(id),
+    FOREIGN KEY (document_id) REFERENCES files(id)
+  );
+
   CREATE TABLE IF NOT EXISTS cases (
     id TEXT PRIMARY KEY,
     name TEXT,
@@ -109,9 +166,11 @@ db.exec(`
     refresh_token TEXT,
     scope TEXT,
     token_type TEXT,
-    expiry_date INTEGER
+    expiry_date INTEGER,
+    createdAt TEXT DEFAULT CURRENT_TIMESTAMP,
+    updatedAt TEXT DEFAULT CURRENT_TIMESTAMP
   );
-
+  
   -- Enhanced Swarm Coordination Tables
   CREATE TABLE IF NOT EXISTS swarm_tasks (
     id TEXT PRIMARY KEY,
@@ -124,6 +183,7 @@ db.exec(`
     payload TEXT, -- JSON parameters specific to task type
     status TEXT DEFAULT 'pending', -- pending, claimed, processing, completed, failed, cancelled
     claimedBy TEXT, -- worker ID that claimed this task
+    claimedAt TEXT, -- when task was claimed
     result TEXT, -- JSON result or error message
     progress INTEGER DEFAULT 0, -- 0-100 progress percentage
     retryCount INTEGER DEFAULT 0,
@@ -131,6 +191,7 @@ db.exec(`
     priority INTEGER DEFAULT 0, -- higher = more urgent
     startedAt TEXT,
     completedAt TEXT,
+    errorMessage TEXT, -- stores detailed error if failed
     createdAt TEXT NOT NULL,
     updatedAt TEXT NOT NULL
   );
@@ -149,6 +210,44 @@ db.exec(`
     tasksCompleted INTEGER DEFAULT 0,
     tasksFailed INTEGER DEFAULT 0,
     registeredAt TEXT NOT NULL
+  );
+
+  -- Board of Directors Tables
+  CREATE TABLE IF NOT EXISTS board_members (
+    id TEXT PRIMARY KEY,
+    name TEXT,
+    role TEXT, -- Chairman, Skeptic, Visionary, etc.
+    personality TEXT, -- JSON prompt/description
+    avatar TEXT, -- path to retro avatar
+    status TEXT DEFAULT 'active'
+  );
+
+  CREATE TABLE IF NOT EXISTS board_meetings (
+    id TEXT PRIMARY KEY,
+    topic TEXT,
+    status TEXT DEFAULT 'scheduled', -- scheduled, in_session, concluded
+    startedAt TEXT,
+    endedAt TEXT,
+    log TEXT -- JSON array of dialogue
+  );
+
+  CREATE TABLE IF NOT EXISTS board_proposals (
+    id TEXT PRIMARY KEY,
+    meetingId TEXT,
+    authorId TEXT,
+    title TEXT,
+    description TEXT,
+    status TEXT DEFAULT 'proposed', -- proposed, debating, voting, approved, rejected, vetoed
+    votes TEXT -- JSON summary of votes
+  );
+
+  CREATE TABLE IF NOT EXISTS board_votes (
+    id TEXT PRIMARY KEY,
+    proposalId TEXT,
+    memberId TEXT,
+    vote TEXT, -- AYE, NAY, ABSTAIN
+    reasoning TEXT,
+    castedAt TEXT
   );
 
   -- Rate Limiting & Provider State
@@ -191,6 +290,28 @@ db.exec(`
     completedAt TEXT,
     createdAt TEXT NOT NULL
   );
+
+  -- Refinement History Tracking
+  CREATE TABLE IF NOT EXISTS refinement_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    timestamp TEXT NOT NULL,
+    method TEXT NOT NULL, -- iterative_refinement, manual, convergence
+    fileId TEXT,
+    caseId TEXT,
+    opportunitiesFound INTEGER DEFAULT 0,
+    entitiesRefined INTEGER DEFAULT 0,
+    relationshipsCreated INTEGER DEFAULT 0,
+    qualityScoreBefore REAL,
+    qualityScoreAfter REAL,
+    durationMs INTEGER,
+    status TEXT DEFAULT 'completed', -- completed, failed
+    error TEXT,
+    metadata TEXT, -- JSON additional data
+    createdAt TEXT NOT NULL
+  );
+  
+  CREATE INDEX IF NOT EXISTS idx_refinement_log_timestamp ON refinement_log(timestamp);
+  CREATE INDEX IF NOT EXISTS idx_refinement_log_method ON refinement_log(method);
 `);
 
 // Add new columns to existing files table if they don't exist
@@ -201,6 +322,11 @@ try {
 }
 try {
   db.exec('ALTER TABLE files ADD COLUMN originalContent BLOB;');
+} catch (e) {
+  // Column might already exist
+}
+try {
+  db.exec('ALTER TABLE swarm_tasks ADD COLUMN errorMessage TEXT;');
 } catch (e) {
   // Column might already exist
 }

@@ -1,5 +1,5 @@
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { LayoutDashboard, HardDrive, GitGraph, Clock, FileText, Scale, Bot, Settings } from 'lucide-react';
+import { LayoutDashboard, HardDrive, GitGraph, Clock, FileText, Scale, Bot, Settings, Activity, Gavel } from 'lucide-react';
 import UserNav from './UserNav';
 import ElectricBlueBackground from './ElectricBlueBackground';
 import CaseSelector from './CaseSelector';
@@ -12,9 +12,11 @@ export default function Layout() {
     { path: '/connect', icon: HardDrive, label: 'Connect Drive' },
     { path: '/timeline', icon: Clock, label: 'Timeline' },
     { path: '/graph', icon: GitGraph, label: 'Knowledge Graph' },
+    { path: '/graph-quality', icon: Activity, label: 'Graph Quality' },
     { path: '/research', icon: Scale, label: 'Legal Research' },
     { path: '/files', icon: FileText, label: 'Files' },
     { path: '/agents', icon: Bot, label: 'AI Agents' },
+    { path: '/board', icon: Gavel, label: 'Board Room' },
     { path: '/settings', icon: Settings, label: 'Settings' },
   ];
 

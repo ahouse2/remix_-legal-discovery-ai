@@ -43,11 +43,12 @@ async function findCoOccurrencePatterns(ownerId: string, caseId?: string): Promi
       WITH e1, e2, commonFiles, r
       WHERE r IS NULL  // Only infer if no direct relationship exists
       
+      WITH e1, e2, commonFiles
       RETURN {
         source: e1.name,
         target: e2.name,
         type: 'ASSOCIATED_WITH',
-        confidence: min([0.9, 0.5 + (commonFiles * 0.1)]),
+        confidence: CASE WHEN 0.5 + (commonFiles * 0.1) > 0.9 THEN 0.9 ELSE 0.5 + (commonFiles * 0.1) END,
         evidence: {
           commonFiles: commonFiles,
           commonEvents: 0,
@@ -103,11 +104,12 @@ async function findEventBasedConnections(ownerId: string, caseId?: string): Prom
       WITH e, e2, count(DISTINCT ev) as commonEvents, r
       WHERE r IS NULL AND commonEvents >= 1
       
+      WITH e, e2, commonEvents
       RETURN {
         source: e.name,
         target: e2.name,
         type: 'CONNECTED_VIA_EVENT',
-        confidence: min([0.85, 0.6 + (commonEvents * 0.1)]),
+        confidence: CASE WHEN 0.6 + (commonEvents * 0.1) > 0.85 THEN 0.85 ELSE 0.6 + (commonEvents * 0.1) END,
         evidence: {
           commonFiles: 0,
           commonEvents: commonEvents,
@@ -162,11 +164,12 @@ async function findSharedConnectionPatterns(ownerId: string, caseId?: string): P
       WITH e1, e2, sharedConnections, r
       WHERE r IS NULL
       
+      WITH e1, e2, sharedConnections
       RETURN {
         source: e1.name,
         target: e2.name,
         type: 'INDIRECTLY_CONNECTED',
-        confidence: min([0.8, 0.5 + (sharedConnections * 0.1)]),
+        confidence: CASE WHEN 0.5 + (sharedConnections * 0.1) > 0.8 THEN 0.8 ELSE 0.5 + (sharedConnections * 0.1) END,
         evidence: {
           commonFiles: 0,
           commonEvents: 0,

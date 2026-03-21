@@ -1,0 +1,82 @@
+API key should be set when using the Gemini API.
+API key should be set when using the Gemini API.
+[dotenv@17.3.1] injecting env (14) from .env -- tip: ⚙️  override existing env vars with { override: true }
+
+🚀 Legal Discovery AI - Starting...
+
+Running system bootstrap...
+[Neo4j] Connecting with config: {
+  uri: 'neo4j+s://9615399a.databases.neo4j.io',
+  isSecure: true,
+  config: 'using URL defaults'
+}
+✅ Bootstrap completed successfully
+
+Server running on http://localhost:3000
+Starting background services...
+[Convergence] Starting convergence engine...
+[Convergence] Convergence engine started
+Swarm Coordinator started.
+Coordinator: Found 10 pending tasks.
+Coordinator: Dispatching task 9c59a4c4-c195-4d7e-8b8a-96e299c55364 (extraction) for file 1hAbeU5Tf_S5gc_svH0ELkeUA55dap1iS
+🚀 Starting PARALLEL worker pool...
+🔧 Initializing multi-agent swarm with 5 workers...
+🚀 Starting multi-agent swarm loops...
+
+[ClassifierAgent] Registered worker classifier-worker-1
+[ChunkingAgent] Registered worker chunker-worker-1
+[EmbeddingAgent] Registered worker embedder-worker-1
+[EntityExtractionAgent] Registered worker entity-extractor-worker-1
+[Autonomy] Starting Autonomy Engine...
+[Board] Initializing Board of Directors...
+[Board] Board members already initialized.
+[Refinement Agent] Waking up...
+[Refinement Agent] Observing system state and planning next actions...
+All background services started
+
+🔥 PARALLEL PROCESSING ENABLED
+   Workers: 5 concurrent agents
+   Tip: Set MAX_CONCURRENT_WORKERS in .env to adjust (1-20)
+
+🤖 MULTI-AGENT SYSTEM ENABLED
+   Agents: Legal Research Agent with Memory System
+   Scrapers: CourtListener, JudyRecords, LegInfo, PACER
+   Endpoint: POST /api/research-agent/query
+
+🔄 ITERATIVE REFINEMENT ENABLED
+   Continuous graph quality improvement
+   Auto-refines every 5 minutes when quality < 80%
+   Manual trigger: POST /api/graph/refine
+
+[extractor-worker-1] ⚠️ File content not found for 1qiVSQh_GbiuorD_TW7AHM-14KAlLLW88. Marking task as failed.
+[extractor-worker-2] ⚠️ File content not found for 1B6zY-aghP-_8qGMLoVpaiLGQVLWVqxdR. Marking task as failed.
+[extractor-worker-3] ⚠️ File content not found for 1hdQWW1aWgoXRrrLzwnoX6Lf2BMkeB-ri. Marking task as failed.
+[Autonomy] Board initialized.
+Coordinator: Task 9c59a4c4-c195-4d7e-8b8a-96e299c55364 failed: File 1hAbeU5Tf_S5gc_svH0ELkeUA55dap1iS not found or not processed yet
+Coordinator: Dispatching task c3ec7e19-f76c-4cb8-a5f9-906aa7c68198 (extraction) for file 1qiVSQh_GbiuorD_TW7AHM-14KAlLLW88
+Coordinator: Task c3ec7e19-f76c-4cb8-a5f9-906aa7c68198 failed: File 1qiVSQh_GbiuorD_TW7AHM-14KAlLLW88 not found or not processed yet
+Coordinator: Dispatching task 7ca4206c-7170-4d28-81a1-1c255c92f1d8 (extraction) for file 1B6zY-aghP-_8qGMLoVpaiLGQVLWVqxdR
+Coordinator: Task 7ca4206c-7170-4d28-81a1-1c255c92f1d8 failed: File 1B6zY-aghP-_8qGMLoVpaiLGQVLWVqxdR not found or not processed yet
+Coordinator: Dispatching task 77a54b02-ecbb-4465-8556-6b4f09e0767f (extraction) for file 1hdQWW1aWgoXRrrLzwnoX6Lf2BMkeB-ri
+Coordinator: Task 77a54b02-ecbb-4465-8556-6b4f09e0767f failed: File 1hdQWW1aWgoXRrrLzwnoX6Lf2BMkeB-ri not found or not processed yet
+Coordinator: Dispatching task e73236e9-5199-42bd-816b-f29ea4284da2 (extraction) for file 1IQ72WJxeVcO8YAjt5IgnJArxoJ-5i3sd
+Coordinator: Task e73236e9-5199-42bd-816b-f29ea4284da2 failed: File 1IQ72WJxeVcO8YAjt5IgnJArxoJ-5i3sd not found or not processed yet
+Coordinator: Dispatching task 8ef8686f-0261-4217-99ae-b234ff1e0345 (extraction) for file 1RErex3b2ePd-c9HRYeHiS1bW8wBwByRh
+Coordinator: Task 8ef8686f-0261-4217-99ae-b234ff1e0345 failed: File 1RErex3b2ePd-c9HRYeHiS1bW8wBwByRh not found or not processed yet
+Coordinator: Dispatching task 46d62a1c-ec1a-45d3-a362-e1e3dcac939b (extraction) for file 143KHokyZAf1q1KRueW1XInsk6f2BjHc6
+Coordinator: Task 46d62a1c-ec1a-45d3-a362-e1e3dcac939b failed: File 143KHokyZAf1q1KRueW1XInsk6f2BjHc6 not found or not processed yet
+Coordinator: Dispatching task d7b0dc36-56f9-4f67-86f3-d015d73f7cc3 (extraction) for file 1K-MexYshTKyWU3r0YqSYeKsPfsraO1UL
+Coordinator: Task d7b0dc36-56f9-4f67-86f3-d015d73f7cc3 failed: File 1K-MexYshTKyWU3r0YqSYeKsPfsraO1UL not found or not processed yet
+Coordinator: Dispatching task e50b89c0-76f1-4a1d-8d3b-d509bc029b67 (extraction) for file 1AuxRo-S3vLdIDzf_6APTCW9OjdIuMwwz
+Coordinator: Task e50b89c0-76f1-4a1d-8d3b-d509bc029b67 failed: File 1AuxRo-S3vLdIDzf_6APTCW9OjdIuMwwz not found or not processed yet
+Coordinator: Dispatching task c2c97140-1a6e-4e17-b748-a79bcfc18b22 (extraction) for file 1WoGyvLpMXFC7bxjvWvXgg4wRAVN-MrsH
+Coordinator: Task c2c97140-1a6e-4e17-b748-a79bcfc18b22 failed: File 1WoGyvLpMXFC7bxjvWvXgg4wRAVN-MrsH not found or not processed yet
+[Refinement Agent] Analyzing 10 potential refinement targets...
+[Refinement Agent] Executing sweep on 1 targets...
+Refining graph with openrouter...
+[Refinement Agent] Cycle failed: Error: OpenRouter Error: This request requires more credits, or fewer max_tokens. You requested up to 8192 tokens, but can only afford 6427. To increase, visit https://openrouter.ai/settings/credits and add more credits
+    at refineGraph (/Users/house/Downloads/remix_-legal-discovery-ai/server/services/llm.ts:158:27)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async executeRefinementSweep (/Users/house/Downloads/remix_-legal-discovery-ai/server/services/swarm/iterative-refinement-agent.ts:143:18)
+    at async runAgentCycle (/Users/house/Downloads/remix_-legal-discovery-ai/server/services/swarm/iterative-refinement-agent.ts:124:7)
+    at async loop (/Users/house/Downloads/remix_-legal-discovery-ai/server/services/swarm/iterative-refinement-agent.ts:82:7)

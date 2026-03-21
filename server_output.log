@@ -1,0 +1,215 @@
+[H[2J[3J
+[0;36m╔══════════════════════════════════════════════════════════╗[0m
+[0;36m║                                                          ║[0m
+[0;36m║     ⚖️  Legal Discovery AI - One-Click Launch  ⚖️        ║[0m
+[0;36m║                                                          ║[0m
+[0;36m║   Local-First Swarm-Powered Knowledge Graph System      ║[0m
+[0;36m║                                                          ║[0m
+[0;36m║   Mode: [1;33mDEVELOPMENT (HMR enabled)[0m                          [0;36m║[0m
+[0;36m╚══════════════════════════════════════════════════════════╝[0m
+
+[0;34m[1/6] Checking Node.js installation...[0m
+[0;32m   ✓ Node.js v24.13.0[0m
+[0;32m   ✓ npm 11.6.2[0m
+[0;34m[2/6] Checking dependencies...[0m
+[0;32m   ✓ Dependencies verified[0m
+[0;34m[3/6] Setting up data directory...[0m
+[0;32m   ✓ Data directory exists[0m [1;37m(Database: 144M)[0m
+[0;34m[4/6] Checking environment configuration...[0m
+[0;32m   ✓ Environment file exists[0m
+[0;32m   ✓ OpenRouter API key configured[0m
+[0;32m   ✓ Ollama base URL configured[0m
+[0;32m   ✓ Neo4j configured[0m
+[0;34m[5/6] Preparing development environment...[0m
+[0;32m   ✓ Ready for development[0m
+
+[0;35m╔══════════════════════════════════════════════════════════╗[0m
+[0;35m║                  Configuration Summary                   ║[0m
+[0;35m╠══════════════════════════════════════════════════════════╣[0m
+[0;35m║[0m                                                      [0;35m║[0m
+[0;35m║[0m  Mode:            [1;37mDevelopment (HMR)[0m          [0;35m║[0m
+[0;35m║[0m  Database:        [0;32mSQLite (better-sqlite3)[0m                [0;35m║[0m
+[0;35m║[0m  Knowledge Graph: [1;37mNeo4j (optional)[0m                     [0;35m║[0m
+[0;35m║[0m  Processing:      [1;37mMulti-Agent Swarm[0m                     [0;35m║[0m
+[0;35m║[0m  Convergence:     [1;37mEntity Resolution + Inference[0m          [0;35m║[0m
+[0;35m║[0m                                                      [0;35m║[0m
+[0;35m╚══════════════════════════════════════════════════════════╝[0m
+
+[0;34m[6/6] Starting server...[0m
+
+[0;32m╔══════════════════════════════════════════════════════════╗[0m
+[0;32m║                                                          ║[0m
+[0;32m║              🚀 Launching Application...                 ║[0m
+[0;32m║                                                          ║[0m
+[0;32m║   Development mode with Hot Module Replacement           ║[0m
+[0;32m║                                                          ║[0m
+[0;32m║   Access at: http://localhost:3000                       ║[0m
+[0;32m║   Press Ctrl+C to stop                                   ║[0m
+[0;32m║                                                          ║[0m
+[0;32m╚══════════════════════════════════════════════════════════╝[0m
+
+
+> react-example@0.0.0 dev
+> tsx server.ts
+
+API key should be set when using the Gemini API.
+API key should be set when using the Gemini API.
+[dotenv@17.3.1] injecting env (14) from .env -- tip: ⚙️  override existing env vars with { override: true }
+
+🚀 Legal Discovery AI - Starting...
+
+Running system bootstrap...
+[Neo4j] Connecting with config: {
+  uri: 'neo4j+s://9615399a.databases.neo4j.io',
+  isSecure: true,
+  config: 'using URL defaults'
+}
+✅ Bootstrap completed successfully
+
+Server running on http://localhost:3000
+Starting background services...
+[Convergence] Starting convergence engine...
+[Convergence] Convergence engine started
+Swarm Coordinator started.
+Coordinator: Found 10 pending tasks.
+Coordinator: Dispatching task bfb3a804-9aec-4e08-aaf0-95015a51fdf6 (extraction) for file 1fyn8Mz6cdOUpHiehyG9bdcDp3ATj3UNH
+🚀 Starting PARALLEL worker pool...
+🔧 Initializing multi-agent swarm with 5 workers...
+🚀 Starting multi-agent swarm loops...
+
+[ClassifierAgent] Registered worker classifier-worker-1
+[ChunkingAgent] Registered worker chunker-worker-1
+[EmbeddingAgent] Registered worker embedder-worker-1
+[EntityExtractionAgent] Registered worker entity-extractor-worker-1
+[Autonomy] Starting Autonomy Engine...
+[Board] Initializing Board of Directors...
+[Board] Board members already initialized.
+[Refinement Agent] Waking up...
+[Refinement Agent] Observing system state and planning next actions...
+All background services started
+
+🔥 PARALLEL PROCESSING ENABLED
+   Workers: 5 concurrent agents
+   Tip: Set MAX_CONCURRENT_WORKERS in .env to adjust (1-20)
+
+🤖 MULTI-AGENT SYSTEM ENABLED
+   Agents: Legal Research Agent with Memory System
+   Scrapers: CourtListener, JudyRecords, LegInfo, PACER
+   Endpoint: POST /api/research-agent/query
+
+🔄 ITERATIVE REFINEMENT ENABLED
+   Continuous graph quality improvement
+   Auto-refines every 5 minutes when quality < 80%
+   Manual trigger: POST /api/graph/refine
+
+[extractor-worker-1] ⚠️ File content not found for 1EtLxjstkJgbOqtbplGK-mQ-rixN8PycK. Marking task as failed.
+[extractor-worker-2] ⚠️ File content not found for 1jncFty4InsA17Ph4zhaK0phb2MRp28zU. Marking task as failed.
+[extractor-worker-3] ⚠️ File content not found for 1NzgxgIH3O4MWFO58P45Nx6Zv-YP_ktHa. Marking task as failed.
+[Autonomy] Board initialized.
+Coordinator: Task bfb3a804-9aec-4e08-aaf0-95015a51fdf6 failed: File 1fyn8Mz6cdOUpHiehyG9bdcDp3ATj3UNH not found or not processed yet
+Coordinator: Dispatching task 1d34450b-7556-431c-898a-a77ef7ef66ef (extraction) for file 1EtLxjstkJgbOqtbplGK-mQ-rixN8PycK
+Coordinator: Task 1d34450b-7556-431c-898a-a77ef7ef66ef failed: File 1EtLxjstkJgbOqtbplGK-mQ-rixN8PycK not found or not processed yet
+Coordinator: Dispatching task 470cd5ee-7861-4e21-9ff4-96f38a78c40a (extraction) for file 1jncFty4InsA17Ph4zhaK0phb2MRp28zU
+Coordinator: Task 470cd5ee-7861-4e21-9ff4-96f38a78c40a failed: File 1jncFty4InsA17Ph4zhaK0phb2MRp28zU not found or not processed yet
+Coordinator: Dispatching task acc4b44f-03d6-49b5-b334-b2d4502cf23e (extraction) for file 1NzgxgIH3O4MWFO58P45Nx6Zv-YP_ktHa
+Coordinator: Task acc4b44f-03d6-49b5-b334-b2d4502cf23e failed: File 1NzgxgIH3O4MWFO58P45Nx6Zv-YP_ktHa not found or not processed yet
+Coordinator: Dispatching task bd459d10-2539-4dfd-9b9b-16cb90f43bd3 (extraction) for file 1GC9AQ37qdE0A7O-NJc9Iunlu6zJfFLdu
+Coordinator: Task bd459d10-2539-4dfd-9b9b-16cb90f43bd3 failed: File 1GC9AQ37qdE0A7O-NJc9Iunlu6zJfFLdu not found or not processed yet
+Coordinator: Dispatching task 4bd1551f-77e4-48e9-ba83-df44407e1c97 (extraction) for file 1wuLf8jfoBXGZQTqYZNxSgebzqKhCVsGn
+Coordinator: Task 4bd1551f-77e4-48e9-ba83-df44407e1c97 failed: File 1wuLf8jfoBXGZQTqYZNxSgebzqKhCVsGn not found or not processed yet
+Coordinator: Dispatching task 76f41efe-d350-4cd0-bcab-a33cfd5b498b (extraction) for file 1fJG5oE3xGCF_ntouokuQGoooN09YPZnQ
+Coordinator: Task 76f41efe-d350-4cd0-bcab-a33cfd5b498b failed: File 1fJG5oE3xGCF_ntouokuQGoooN09YPZnQ not found or not processed yet
+Coordinator: Dispatching task 87105a55-4467-46db-87e6-58f5b45fd476 (extraction) for file 16ryOW18Oj4Z_GMeQnoECndazbdSqlYSL
+Coordinator: Task 87105a55-4467-46db-87e6-58f5b45fd476 failed: File 16ryOW18Oj4Z_GMeQnoECndazbdSqlYSL not found or not processed yet
+Coordinator: Dispatching task fbb137fa-8100-4922-82c1-f40d545af6da (extraction) for file 1s_ueu9kMTgfCYB_KlCWqI1JvmG48byVE
+Coordinator: Task fbb137fa-8100-4922-82c1-f40d545af6da failed: File 1s_ueu9kMTgfCYB_KlCWqI1JvmG48byVE not found or not processed yet
+Coordinator: Dispatching task 941eefa8-34a4-40e6-8e96-ae4a3058f628 (extraction) for file 1jV8GUNlE7FK2ouFVlwvL-CgEJ0PJ9Jj-
+Coordinator: Task 941eefa8-34a4-40e6-8e96-ae4a3058f628 failed: File 1jV8GUNlE7FK2ouFVlwvL-CgEJ0PJ9Jj- not found or not processed yet
+[Refinement Agent] Cycle failed: Neo4jError: A pattern expression should only be used in order to test the existence of a pattern. It can no longer be used inside the function size(), an alternative is to replace size() with COUNT {}. (line 3, column 20 (offset: 69))
+"        WHERE size((n)--()) = 0"
+                    ^
+
+    at captureStacktrace (/Users/house/Downloads/remix_-legal-discovery-ai/node_modules/neo4j-driver-core/lib/result.js:101:17)
+    at Result.GenericResult (/Users/house/Downloads/remix_-legal-discovery-ai/node_modules/neo4j-driver-core/lib/result.js:141:23)
+    at new Result (/Users/house/Downloads/remix_-legal-discovery-ai/node_modules/neo4j-driver-core/lib/result.js:711:42)
+    at Session._run (/Users/house/Downloads/remix_-legal-discovery-ai/node_modules/neo4j-driver-core/lib/session.js:224:16)
+    at Session.run (/Users/house/Downloads/remix_-legal-discovery-ai/node_modules/neo4j-driver-core/lib/session.js:188:27)
+    at Object.get_disconnected_entities (/Users/house/Downloads/remix_-legal-discovery-ai/server/services/swarm/iterative-refinement-agent.ts:15:36)
+    at runAgentCycle (/Users/house/Downloads/remix_-legal-discovery-ai/server/services/swarm/iterative-refinement-agent.ts:96:36)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async loop (/Users/house/Downloads/remix_-legal-discovery-ai/server/services/swarm/iterative-refinement-agent.ts:82:7) {
+  constructor: [Function: Neo4jError] {
+    isRetriable: [Function (anonymous)],
+    isRetryable: [Function (anonymous)]
+  },
+  gqlStatus: '42001',
+  gqlStatusDescription: 'error: syntax error or access rule violation - invalid syntax',
+  diagnosticRecord: {
+    OPERATION: '',
+    OPERATION_CODE: '0',
+    CURRENT_SCHEMA: '/',
+    _classification: 'CLIENT_ERROR',
+    _position: { line: [Integer], column: [Integer], offset: [Integer] }
+  },
+  classification: 'CLIENT_ERROR',
+  rawClassification: 'CLIENT_ERROR',
+  code: 'Neo.ClientError.Statement.SyntaxError',
+  retriable: false,
+  retryable: false,
+  [cause]: GQLError: 42I52: A pattern expression should only be used in order to test the existence of a pattern. It can no longer be used inside the function size(), an alternative is to replace size() with COUNT {}.
+      at new GQLError (/Users/house/Downloads/remix_-legal-discovery-ai/node_modules/neo4j-driver-core/lib/error.js:126:28)
+      at newGQLError (/Users/house/Downloads/remix_-legal-discovery-ai/node_modules/neo4j-driver-core/lib/error.js:327:12)
+      at ResponseHandler._handleErrorCause (/Users/house/Downloads/remix_-legal-discovery-ai/node_modules/neo4j-driver-bolt-connection/lib/bolt/response-handler.js:199:57)
+      at ResponseHandler._handleErrorPayload (/Users/house/Downloads/remix_-legal-discovery-ai/node_modules/neo4j-driver-bolt-connection/lib/bolt/response-handler.js:193:50)
+      at ResponseHandler.handleResponse (/Users/house/Downloads/remix_-legal-discovery-ai/node_modules/neo4j-driver-bolt-connection/lib/bolt/response-handler.js:116:49)
+      at dechunker.onmessage (/Users/house/Downloads/remix_-legal-discovery-ai/node_modules/neo4j-driver-bolt-connection/lib/bolt/create.js:76:33)
+      at Dechunker._onHeader (/Users/house/Downloads/remix_-legal-discovery-ai/node_modules/neo4j-driver-bolt-connection/lib/channel/chunking.js:196:18)
+      at Dechunker.AWAITING_CHUNK (/Users/house/Downloads/remix_-legal-discovery-ai/node_modules/neo4j-driver-bolt-connection/lib/channel/chunking.js:149:25)
+      at Dechunker.write (/Users/house/Downloads/remix_-legal-discovery-ai/node_modules/neo4j-driver-bolt-connection/lib/channel/chunking.js:206:32)
+      at channel.onmessage (/Users/house/Downloads/remix_-legal-discovery-ai/node_modules/neo4j-driver-bolt-connection/lib/bolt/create.js:72:63)
+      at TLSSocket.<anonymous> (/Users/house/Downloads/remix_-legal-discovery-ai/node_modules/neo4j-driver-bolt-connection/lib/channel/node/node-channel.js:216:26)
+      at TLSSocket.emit (node:events:508:28)
+      at addChunk (node:internal/streams/readable:559:12)
+      at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)
+      at Readable.push (node:internal/streams/readable:390:5)
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:189:23) {
+    constructor: [Function: GQLError],
+    cause: undefined,
+    gqlStatus: '42I52',
+    gqlStatusDescription: 'error: syntax error or access rule violation - no longer valid syntax. A pattern expression should only be used in order to test the existence of a pattern. It can no longer be used inside the function size(), an alternative is to replace size() with COUNT {}.',
+    diagnosticRecord: {
+      OPERATION: '',
+      OPERATION_CODE: '0',
+      CURRENT_SCHEMA: '/',
+      _classification: 'CLIENT_ERROR',
+      _position: [Object]
+    },
+    classification: 'CLIENT_ERROR',
+    rawClassification: 'CLIENT_ERROR'
+  }
+}
+[extractor-worker-1] ⚠️ File content not found for 1aIhsozY3a1YkTghYYOzHOF6SvfWm3W7I. Marking task as failed.
+[extractor-worker-2] ⚠️ File content not found for 1195UcOtUZrP8Cnn-QsSdYC5l9RGkg_5V. Marking task as failed.
+[extractor-worker-3] ⚠️ File content not found for 1e4YfkQUMYc6YHMT7SW0nFkzKSMLTGIGZ. Marking task as failed.
+Coordinator: Found 10 pending tasks.
+Coordinator: Dispatching task 0522d090-6d24-4c58-b2c8-d8aaafec582a (extraction) for file 108AbghqafPfajrTOWczwKZaxxB6X1e3f
+Coordinator: Task 0522d090-6d24-4c58-b2c8-d8aaafec582a failed: File 108AbghqafPfajrTOWczwKZaxxB6X1e3f not found or not processed yet
+Coordinator: Dispatching task 1a2a3403-594c-4d43-9862-c56d67ca0444 (extraction) for file 1oWC9TTs0qJVz2r3FI0ySgfQPpQTAvPVm
+Coordinator: Task 1a2a3403-594c-4d43-9862-c56d67ca0444 failed: File 1oWC9TTs0qJVz2r3FI0ySgfQPpQTAvPVm not found or not processed yet
+Coordinator: Dispatching task 9b9f6219-28d2-440f-87ec-581c262e4867 (extraction) for file 12S9ZF3lxaLog85t_Om9dsISbZ2IZ43Kq
+Coordinator: Task 9b9f6219-28d2-440f-87ec-581c262e4867 failed: File 12S9ZF3lxaLog85t_Om9dsISbZ2IZ43Kq not found or not processed yet
+Coordinator: Dispatching task d4ce15df-8fa5-43fd-95fd-3f896a2786a3 (extraction) for file 11W4aABSorza8RLPo1DLHnbMltFLDMtai
+Coordinator: Task d4ce15df-8fa5-43fd-95fd-3f896a2786a3 failed: File 11W4aABSorza8RLPo1DLHnbMltFLDMtai not found or not processed yet
+Coordinator: Dispatching task e81fb34d-f764-4662-8e2e-408b470d20fb (extraction) for file 1ZBGImpchpzMIDJnmWtuEYOFZUWTgkszs
+Coordinator: Task e81fb34d-f764-4662-8e2e-408b470d20fb failed: File 1ZBGImpchpzMIDJnmWtuEYOFZUWTgkszs not found or not processed yet
+Coordinator: Dispatching task 07234a25-63f9-4751-901f-50723648cd2b (extraction) for file 1jV3TZoj3gUsQ9DNhUs9JwZ1pOChbUYp1
+Coordinator: Task 07234a25-63f9-4751-901f-50723648cd2b failed: File 1jV3TZoj3gUsQ9DNhUs9JwZ1pOChbUYp1 not found or not processed yet
+Coordinator: Dispatching task 10204089-c2e2-443e-9e2b-fa26113b97ed (extraction) for file 1jS_N8cng-BzkEYxp1F3iVA3Kr7l1xcVM
+Coordinator: Task 10204089-c2e2-443e-9e2b-fa26113b97ed failed: File 1jS_N8cng-BzkEYxp1F3iVA3Kr7l1xcVM not found or not processed yet
+Coordinator: Dispatching task 060d92fa-4782-4236-bdce-1ae228e673fb (extraction) for file 1cMqiPWwduq5rbYIrQO74pr3Mg5vEb6Kc
+Coordinator: Task 060d92fa-4782-4236-bdce-1ae228e673fb failed: File 1cMqiPWwduq5rbYIrQO74pr3Mg5vEb6Kc not found or not processed yet
+Coordinator: Dispatching task dbd51615-9c08-42ba-b365-74366ed4965a (extraction) for file 13niQdbaFCiP45B0d8TEPDq5KT91uSj6l
+Coordinator: Task dbd51615-9c08-42ba-b365-74366ed4965a failed: File 13niQdbaFCiP45B0d8TEPDq5KT91uSj6l not found or not processed yet
+Coordinator: Dispatching task bcc973f7-de09-42df-8946-fa3c3323d671 (extraction) for file 1msh3a7nosBqBe1OLH6QCPm-lGWh2s4Gd
+Coordinator: Task bcc973f7-de09-42df-8946-fa3c3323d671 failed: File 1msh3a7nosBqBe1OLH6QCPm-lGWh2s4Gd not found or not processed yet
+start.sh: line 208:  5426 Hangup: 1               npm run dev

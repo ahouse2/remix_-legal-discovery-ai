@@ -100,26 +100,63 @@ export default function Settings() {
   };
 
   const handleSave = async () => {
-    if (!config) return;
+    if (!config) {
+      console.error('[Settings] No config to save');
+      setMessage({ type: 'error', text: 'No configuration to save' });
+      return;
+    }
+    
     setSaving(true);
     setMessage(null);
+    
     try {
       const idToken = await user?.getIdToken();
+      
+      console.log('[Settings] Auth token:', idToken ? 'present' : 'MISSING');
+      console.log('[Settings] User:', user ? user.email : 'NO USER');
+      
+      // Log what we're saving (for debugging)
+      console.log('[Settings] Saving config:', {
+        hasGeminiKey: !!config.geminiApiKey,
+        hasOpenRouterKey: !!config.openRouterApiKey,
+        llmProvider: config.llmProvider,
+        openRouterModel: config.openRouterModel || 'NOT SET',
+        geminiModel: config.geminiModel,
+        neo4jUri: config.neo4jUri || 'NOT SET',
+        hasNeo4jPassword: !!config.neo4jPassword
+      });
+      
+      // Prepare clean config for sending (remove null/undefined values that might cause issues)
+      const cleanConfig = JSON.parse(JSON.stringify(config));
+      
+      console.log('[Settings] Sending to server...');
+      
       const response = await fetch('/api/settings/config', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${idToken}`
+          'Authorization': idToken ? `Bearer ${idToken}` : ''
         },
-        body: JSON.stringify(config)
+        body: JSON.stringify(cleanConfig)
       });
-      if (response.ok) {
-        setMessage({ type: 'success', text: 'Settings saved successfully!' });
-        fetchConfig();
-      } else {
-        throw new Error('Failed to save settings');
+      
+      console.log('[Settings] Response status:', response.status);
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error('[Settings] Server error:', errorData);
+        throw new Error(errorData.error || `Server error: ${response.status}`);
       }
+      
+      const result = await response.json();
+      console.log('[Settings] Save result:', result);
+      
+      setMessage({ type: 'success', text: 'Settings saved successfully!' });
+      
+      // Refetch to confirm save worked
+      await fetchConfig();
     } catch (error: any) {
+      console.error('[Settings] Save error:', error);
       setMessage({ type: 'error', text: error.message || 'Failed to save settings.' });
     } finally {
       setSaving(false);
@@ -276,11 +313,14 @@ export default function Settings() {
                     </Button>
                   </div>
                   <Select 
-                    value={config.openRouterModel} 
-                    onValueChange={(val) => updateConfig({ openRouterModel: val })}
+                    value={config.openRouterModel || 'google/gemini-2.0-flash-001'} 
+                    onValueChange={(val) => {
+                      console.log('[Settings] OpenRouter model selected:', val);
+                      updateConfig({ openRouterModel: val });
+                    }}
                   >
                     <SelectTrigger className="bg-zinc-900 border-zinc-800">
-                      <SelectValue />
+                      <SelectValue placeholder="Select a model" />
                     </SelectTrigger>
                     <SelectContent className="bg-zinc-900 border-zinc-800 text-white max-h-64">
                       {openRouterModels.length > 0 ? (
@@ -288,10 +328,13 @@ export default function Settings() {
                           <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
                         ))
                       ) : (
-                        <SelectItem value={config.openRouterModel}>{config.openRouterModel}</SelectItem>
+                        <SelectItem value="google/gemini-2.0-flash-001">google/gemini-2.0-flash-001 (default)</SelectItem>
                       )}
                     </SelectContent>
                   </Select>
+                  {openRouterModels.length === 0 && (
+                    <p className="text-xs text-amber-400">⚠️ No models found. Refresh to load models.</p>
+                  )}
                 </div>
               )}
 
@@ -360,39 +403,67 @@ export default function Settings() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label>Gemini API Key</Label>
+                <Label htmlFor="gemini-api-key">Gemini API Key</Label>
                 <Input 
-                  type="password"
+                  id="gemini-api-key"
+                  type="text"
+                  autoComplete="off"
                   value={config?.geminiApiKey || ''}
                   onChange={(e) => updateConfig({ geminiApiKey: e.target.value })}
-                  placeholder={config?.hasGeminiKey ? '********' : 'Enter your API key'}
-                  className="bg-zinc-900 border-zinc-800"
+                  placeholder="Enter your Gemini API key"
+                  className="bg-zinc-900 border-zinc-800 font-mono"
                 />
                 <div className="flex items-center gap-2">
                   <div className={`h-2 w-2 rounded-full ${config?.hasGeminiKey ? 'bg-emerald-500' : 'bg-zinc-600'}`} />
                   <span className="text-xs text-zinc-500">
-                    {config?.hasGeminiKey ? 'Configured' : 'Not configured'}
+                    {config?.hasGeminiKey ? '✓ Configured' : 'Not configured'}
                   </span>
                 </div>
+                <p className="text-xs text-zinc-500">
+                  Get your key at{' '}
+                  <a href="https://makersuite.google.com/app/apikey" target="_blank" rel="noreferrer" className="text-indigo-400 hover:underline">
+                    Google AI Studio
+                  </a>
+                </p>
               </div>
 
               <div className="space-y-2">
-                <Label>OpenRouter API Key</Label>
+                <Label htmlFor="openrouter-api-key">OpenRouter API Key</Label>
                 <Input 
-                  type="password"
+                  id="openrouter-api-key"
+                  type="text"
+                  autoComplete="off"
                   value={config?.openRouterApiKey || ''}
                   onChange={(e) => updateConfig({ openRouterApiKey: e.target.value })}
-                  placeholder={config?.hasOpenRouterKey ? '********' : 'sk-or-v1-...'}
-                  className="bg-zinc-900 border-zinc-800"
+                  placeholder="sk-or-v1-..."
+                  className="bg-zinc-900 border-zinc-800 font-mono"
                 />
                 <div className="flex items-center gap-2">
                   <div className={`h-2 w-2 rounded-full ${config?.hasOpenRouterKey ? 'bg-emerald-500' : 'bg-zinc-600'}`} />
                   <span className="text-xs text-zinc-500">
-                    {config?.hasOpenRouterKey ? 'Configured' : 'Not configured'}
+                    {config?.hasOpenRouterKey ? '✓ Configured' : 'Not configured'}
                   </span>
                 </div>
                 <p className="text-xs text-zinc-500">
-                  Get your key at <a href="https://openrouter.ai/keys" target="_blank" rel="noreferrer" className="text-indigo-400 hover:underline">openrouter.ai</a>
+                  Get your key at{' '}
+                  <a href="https://openrouter.ai/keys" target="_blank" rel="noreferrer" className="text-indigo-400 hover:underline">
+                    OpenRouter
+                  </a>
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="ollama-base-url">Ollama Base URL</Label>
+                <Input 
+                  id="ollama-base-url"
+                  type="text"
+                  value={config?.ollamaBaseUrl || ''}
+                  onChange={(e) => updateConfig({ ollamaBaseUrl: e.target.value })}
+                  placeholder="http://localhost:11434"
+                  className="bg-zinc-900 border-zinc-800 font-mono"
+                />
+                <p className="text-xs text-zinc-500">
+                  Default: http://localhost:11434 (no API key needed for local Ollama)
                 </p>
               </div>
             </CardContent>
@@ -413,17 +484,19 @@ export default function Settings() {
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Neo4j URI</Label>
+                <Label htmlFor="neo4j-uri">Neo4j URI</Label>
                 <Input 
+                  id="neo4j-uri"
                   value={config?.neo4jUri || ''}
                   onChange={(e) => updateConfig({ neo4jUri: e.target.value })}
                   placeholder="bolt://localhost:7687"
-                  className="bg-zinc-900 border-zinc-800"
+                  className="bg-zinc-900 border-zinc-800 font-mono"
                 />
               </div>
               <div className="space-y-2">
-                <Label>Username</Label>
+                <Label htmlFor="neo4j-user">Username</Label>
                 <Input 
+                  id="neo4j-user"
                   value={config?.neo4jUser || ''}
                   onChange={(e) => updateConfig({ neo4jUser: e.target.value })}
                   placeholder="neo4j"
@@ -432,17 +505,19 @@ export default function Settings() {
               </div>
             </div>
             <div className="space-y-2">
-              <Label>Password</Label>
+              <Label htmlFor="neo4j-password">Password</Label>
               <Input 
-                type="password"
+                id="neo4j-password"
+                type="text"
+                autoComplete="off"
                 onChange={(e) => updateConfig({ neo4jPassword: e.target.value })}
-                placeholder={config?.hasNeo4jPassword ? '********' : 'Enter Neo4j password'}
-                className="bg-zinc-900 border-zinc-800"
+                placeholder="Enter Neo4j password"
+                className="bg-zinc-900 border-zinc-800 font-mono"
               />
               <div className="flex items-center gap-2">
                 <div className={`h-2 w-2 rounded-full ${config?.hasNeo4jPassword ? 'bg-emerald-500' : 'bg-zinc-600'}`} />
                 <span className="text-xs text-zinc-500">
-                  {config?.hasNeo4jPassword ? 'Password configured' : 'Not configured'}
+                  {config?.hasNeo4jPassword ? '✓ Password configured' : 'Not configured'}
                 </span>
               </div>
             </div>

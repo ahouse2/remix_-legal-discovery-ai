@@ -1,0 +1,717 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Legal Discovery AI API",
+    "description": "AI-powered legal document analysis and knowledge graph platform",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Legal Discovery AI Team"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3001",
+      "description": "Development server"
+    },
+    {
+      "url": "https://api.legaldiscovery.ai",
+      "description": "Production server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Authentication",
+      "description": "OAuth authentication endpoints"
+    },
+    {
+      "name": "Files",
+      "description": "File upload and management"
+    },
+    {
+      "name": "Graph",
+      "description": "Knowledge graph operations"
+    },
+    {
+      "name": "Timeline",
+      "description": "Timeline event extraction and visualization"
+    },
+    {
+      "name": "Batch Processing",
+      "description": "Batch file upload and processing"
+    },
+    {
+      "name": "Streaming",
+      "description": "Streaming file uploads for large files"
+    },
+    {
+      "name": "Lazy Loading",
+      "description": "On-demand data loading with pagination"
+    },
+    {
+      "name": "Health",
+      "description": "System health and monitoring"
+    }
+  ],
+  "paths": {
+    "/api/auth/url": {
+      "get": {
+        "tags": ["Authentication"],
+        "summary": "Get Google OAuth URL",
+        "operationId": "getAuthUrl",
+        "responses": {
+          "200": {
+            "description": "OAuth URL generated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthUrlResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/files/upload": {
+      "post": {
+        "tags": ["Files"],
+        "summary": "Upload a single file",
+        "operationId": "uploadFile",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "caseId": {
+                    "type": "string",
+                    "description": "Case identifier"
+                  }
+                },
+                "required": ["file"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "File uploaded successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileUploadResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/graph/entities": {
+      "get": {
+        "tags": ["Graph"],
+        "summary": "Get graph entities with pagination",
+        "operationId": "getGraphEntities",
+        "parameters": [
+          {
+            "name": "caseId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 50
+            }
+          },
+          {
+            "name": "entityType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Entities retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedEntitiesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/graph/quality": {
+      "get": {
+        "tags": ["Graph"],
+        "summary": "Get graph quality metrics",
+        "operationId": "getGraphQuality",
+        "responses": {
+          "200": {
+            "description": "Quality metrics retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphQualityResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/graph/refine": {
+      "post": {
+        "tags": ["Graph"],
+        "summary": "Trigger manual graph refinement",
+        "operationId": "refineGraph",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "caseId": {
+                    "type": "string",
+                    "description": "Optional for iterative mode"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Refinement initiated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefinementResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/batch/upload": {
+      "post": {
+        "tags": ["Batch Processing"],
+        "summary": "Upload multiple files for batch processing",
+        "operationId": "batchUpload",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "files": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    },
+                    "maxItems": 100
+                  },
+                  "caseId": {
+                    "type": "string"
+                  }
+                },
+                "required": ["files"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Batch upload initiated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchUploadResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/batch/status/{batchId}": {
+      "get": {
+        "tags": ["Batch Processing"],
+        "summary": "Get batch processing status",
+        "operationId": "getBatchStatus",
+        "parameters": [
+          {
+            "name": "batchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Batch status retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stream/initiate": {
+      "post": {
+        "tags": ["Streaming"],
+        "summary": "Initiate streaming upload for large file",
+        "operationId": "initiateStream",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StreamInitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stream initialized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreamInitResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stream/upload/{fileId}": {
+      "post": {
+        "tags": ["Streaming"],
+        "summary": "Upload a chunk of the streaming file",
+        "operationId": "uploadChunk",
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChunkUploadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Chunk uploaded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChunkUploadResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lazy/graph/entities": {
+      "get": {
+        "tags": ["Lazy Loading"],
+        "summary": "Load graph entities with lazy loading",
+        "operationId": "lazyLoadGraphEntities",
+        "parameters": [
+          {
+            "name": "caseId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Entities loaded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedEntitiesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "tags": ["Health"],
+        "summary": "Get system health status",
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "description": "Health check passed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AuthUrlResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "authUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "FileUploadResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "fileId": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "fileSize": {
+            "type": "integer"
+          }
+        }
+      },
+      "Entity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PaginationInfo": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "totalItems": {
+            "type": "integer"
+          },
+          "totalPages": {
+            "type": "integer"
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        }
+      },
+      "PaginatedEntitiesResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Entity"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationInfo"
+          }
+        }
+      },
+      "GraphQualityResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "metrics": {
+            "type": "object",
+            "properties": {
+              "entityCount": {
+                "type": "integer"
+              },
+              "relationshipCount": {
+                "type": "integer"
+              },
+              "density": {
+                "type": "number"
+              },
+              "isolationRate": {
+                "type": "number"
+              },
+              "averageConfidence": {
+                "type": "number"
+              },
+              "overallScore": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      },
+      "RefinementResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "entitiesProcessed": {
+            "type": "integer"
+          }
+        }
+      },
+      "BatchUploadResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "batchId": {
+            "type": "string"
+          },
+          "filesUploaded": {
+            "type": "integer"
+          },
+          "processingTime": {
+            "type": "integer"
+          }
+        }
+      },
+      "BatchStatusResponse": {
+        "type": "object",
+        "properties": {
+          "batchId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "processing", "completed", "failed"]
+          },
+          "filesInBatch": {
+            "type": "integer"
+          },
+          "completed": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "percentComplete": {
+            "type": "number"
+          }
+        }
+      },
+      "StreamInitRequest": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string"
+          },
+          "fileSize": {
+            "type": "integer"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "caseId": {
+            "type": "string"
+          }
+        },
+        "required": ["fileName", "fileSize"]
+      },
+      "StreamInitResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "fileId": {
+            "type": "string"
+          },
+          "uploadUrl": {
+            "type": "string"
+          },
+          "chunkSize": {
+            "type": "integer"
+          }
+        }
+      },
+      "ChunkUploadRequest": {
+        "type": "object",
+        "properties": {
+          "chunkIndex": {
+            "type": "integer"
+          },
+          "isLastChunk": {
+            "type": "boolean"
+          },
+          "chunk": {
+            "type": "string"
+          }
+        },
+        "required": ["chunkIndex", "chunk"]
+      },
+      "ChunkUploadResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "progress": {
+            "type": "object",
+            "properties": {
+              "uploadedBytes": {
+                "type": "integer"
+              },
+              "percentComplete": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["healthy", "degraded", "unhealthy"]
+          },
+          "database": {
+            "type": "string"
+          },
+          "neo4j": {
+            "type": "string"
+          },
+          "redis": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "apiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "apiKeyAuth": []
+    }
+  ]
+}

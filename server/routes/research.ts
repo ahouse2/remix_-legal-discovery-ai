@@ -27,7 +27,7 @@ const refineQueryWithLLM = async (query: string): Promise<string> => {
       Return ONLY the refined search string, nothing else. Do not use quotes around the output unless they are part of the boolean query.
     `;
     const result = await geminiModel.generateContent({
-      model: 'gemini-3.1-flash-lite-preview',
+      model: 'gemini-2.0-flash-exp',
       contents: prompt,
     });
     const refined = result.text.trim();
@@ -150,7 +150,7 @@ const searchLeginfo = async (query: string) => {
   
   try {
     const result = await geminiModel.generateContent({
-      model: 'gemini-3.1-flash-lite-preview',
+      model: 'gemini-2.0-flash-exp',
       contents: prompt,
       config: { 
         responseMimeType: 'application/json',
@@ -182,7 +182,7 @@ const searchBenchGuides = async (query: string) => {
   
   try {
     const result = await geminiModel.generateContent({
-      model: 'gemini-3.1-flash-lite-preview',
+      model: 'gemini-2.0-flash-exp',
       contents: prompt,
       config: { 
         responseMimeType: 'application/json',
@@ -214,7 +214,7 @@ const searchJudyRecords = async (query: string) => {
   
   try {
     const result = await geminiModel.generateContent({
-      model: 'gemini-3.1-flash-lite-preview',
+      model: 'gemini-2.0-flash-exp',
       contents: prompt,
       config: { 
         responseMimeType: 'application/json',

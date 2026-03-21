@@ -75,8 +75,8 @@ async function findDuplicateEntities(ownerId: string, caseId?: string): Promise<
         AND (
           toLower(e1.name) CONTAINS toLower(e2.name) OR
           toLower(e2.name) CONTAINS toLower(e1.name) OR
-          e1.name STARTS WITH e2.name[0..min(size(e2.name), 5)] OR
-          e2.name STARTS WITH e1.name[0..min(size(e1.name), 5)]
+          left(e1.name, 5) STARTS WITH left(e2.name, 5) OR
+          left(e2.name, 5) STARTS WITH left(e1.name, 5)
         )
       RETURN {
         entity1: {id: e1.elementId, name: e1.name, type: e1.type, description: e1.description},
