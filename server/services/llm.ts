@@ -158,13 +158,20 @@ export async function refineGraph(
     if (data.error) throw new Error(`OpenRouter Error: ${data.error.message}`);
     return JSON.parse(data.choices[0].message.content);
   } else if (provider === 'ollama') {
+    console.log('Refining graph with ollama...');
     const ollamaModelName = config?.ollamaModel || process.env.OLLAMA_MODEL || 'llama3';
-    const response = await ollama.chat({
-      model: ollamaModelName,
-      messages: [{ role: 'user', content: prompt }],
-      format: 'json'
-    });
-    return JSON.parse(response.message.content);
+    try {
+      const response = await ollama.chat({
+        model: ollamaModelName,
+        messages: [{ role: 'user', content: prompt }],
+        format: 'json'
+      });
+      console.log('Ollama refinement response received.');
+      return JSON.parse(response.message.content);
+    } catch (err: any) {
+      console.error('Ollama refinement failed:', err.message);
+      throw err;
+    }
   } else {
     // Gemini
     if (!geminiModel) throw new Error('Gemini API Key is missing.');

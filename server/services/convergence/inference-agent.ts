@@ -34,16 +34,15 @@ async function findCoOccurrencePatterns(ownerId: string, caseId?: string): Promi
       // Find common files
       MATCH (e1)<-[:MENTIONS]-(f:EvidenceFile)-[:MENTIONS]->(e2)
       
-      WITH e1, e2, count(DISTINCT f) as commonFiles
+      WITH e1, e2, commonFiles
       WHERE commonFiles >= 2
-      
+
       // Check if relationship already exists
       OPTIONAL MATCH (e1)-[r]-(e2)
-      
+
       WITH e1, e2, commonFiles, r
       WHERE r IS NULL  // Only infer if no direct relationship exists
-      
-      WITH e1, e2, commonFiles
+
       RETURN {
         source: e1.name,
         target: e2.name,
@@ -56,9 +55,9 @@ async function findCoOccurrencePatterns(ownerId: string, caseId?: string): Promi
         },
         description: 'Frequently mentioned together in ' + commonFiles + ' documents'
       } as inference
-      ORDER BY commonFiles DESC
+      ORDER BY inference.evidence.commonFiles DESC
       LIMIT 50
-    `, { ownerId, caseId: caseId || null });
+      `, { ownerId, caseId: caseId || null });
 
     const inferences: InferredRelationship[] = [];
     
@@ -104,7 +103,6 @@ async function findEventBasedConnections(ownerId: string, caseId?: string): Prom
       WITH e, e2, count(DISTINCT ev) as commonEvents, r
       WHERE r IS NULL AND commonEvents >= 1
       
-      WITH e, e2, commonEvents
       RETURN {
         source: e.name,
         target: e2.name,
@@ -117,7 +115,7 @@ async function findEventBasedConnections(ownerId: string, caseId?: string): Prom
         },
         description: 'Both involved in ' + commonEvents + ' common event(s)'
       } as inference
-      ORDER BY commonEvents DESC
+      ORDER BY inference.evidence.commonEvents DESC
       LIMIT 30
     `, { ownerId, caseId: caseId || null });
 
@@ -164,7 +162,6 @@ async function findSharedConnectionPatterns(ownerId: string, caseId?: string): P
       WITH e1, e2, sharedConnections, r
       WHERE r IS NULL
       
-      WITH e1, e2, sharedConnections
       RETURN {
         source: e1.name,
         target: e2.name,
@@ -177,7 +174,7 @@ async function findSharedConnectionPatterns(ownerId: string, caseId?: string): P
         },
         description: 'Share ' + sharedConnections + ' common connections'
       } as inference
-      ORDER BY sharedConnections DESC
+      ORDER BY inference.evidence.sharedConnections DESC
       LIMIT 30
     `, { ownerId, caseId: caseId || null });
 

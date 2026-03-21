@@ -70,11 +70,12 @@ async function computeGraphHash(ownerId: string): Promise<string> {
     const result = await session.run(`
       MATCH (e:Entity {ownerId: $ownerId})
       OPTIONAL MATCH (e)-[r]-(other:Entity {ownerId: $ownerId})
-      
-      WITH e, collect(DISTINCT type(r)) as relationshipTypes
+      WITH e.name as name, e.type as type, type(r) as relType
+      WITH name, type, collect(DISTINCT relType) as relationshipTypes
+      ORDER BY name
       WITH collect({
-        name: e.name,
-        type: e.type,
+        name: name,
+        type: type,
         relationships: relationshipTypes
       }) as entities
       
